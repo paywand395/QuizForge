@@ -38,7 +38,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .app{max-width:1280px;margin:0 auto;display:grid;gap:22px}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px 10px;display:flex;align-items:center;gap:10px}
-.mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(140deg,var(--accent),#7aa6ff);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:14px;color:#fff;flex:none}
+.mark{width:38px;height:38px;border-radius:10px;object-fit:cover;flex:none;box-shadow:0 0 0 1px var(--line)}
 .brand{font-family:var(--display);font-weight:700;font-size:19px;line-height:1;white-space:nowrap}
 .brand small{display:block;font-family:var(--mono);font-weight:500;font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
 .search{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-width:0;flex:0 1 260px}
@@ -155,7 +155,7 @@ button:focus-visible,.card:focus-visible{outline:2px solid var(--accent);outline
 <body>
 <div class="app" id="lib">
   <header class="top">
-    <div class="mark" aria-hidden="true">PD</div>
+    <img class="mark" src="icons/logo-96.png" alt="" aria-hidden="true">
     <div class="brand">PDIV Studio<small>Motion · KJ Trading</small></div>
     <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Search work" aria-label="Search work" autocomplete="off"></label>
