@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "updated": "2026-11-29",
   "items": [
     {
@@ -7,14 +7,14 @@
       "kind": "motion",
       "type": "video",
       "title": "KJ Company: Choose Your Service",
-      "subtitle": "KJ's four services in the Red Bull ad style: onboarding, local deposits and withdrawals, Kurdish and Arabic support, education.",
+      "subtitle": "KJ's four services in the Red Bull ad style, synced to LONOWN \"worry\" (slowed) with smooth transitions.",
       "date": "2026-11-29",
-      "duration": "0:50",
+      "duration": "0:56",
       "ratio": "16:9",
-      "res": "1080p",
-      "src": "media/kj-services-ad.mp4",
-      "poster": "posters/kj-services-ad.jpg",
-      "filename": "kj-services-ad.mp4",
+      "res": "1080p · 60 fps",
+      "src": "media/kj-services-ad-v2.mp4",
+      "poster": "posters/kj-services-ad-v2.jpg",
+      "filename": "kj-services-ad-v2.mp4",
       "tags": [
         "kj",
         "services",
