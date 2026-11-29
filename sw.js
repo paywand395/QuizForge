@@ -1,5 +1,5 @@
-const C='pdiv-shell-v2';
-const SHELL=['index.html','app.webmanifest','icons/icon-180.png','icons/icon-192.png','fonts/Inter-Regular.otf','fonts/Inter-SemiBold.otf','fonts/Inter-Bold.otf','fonts/InterDisplay-Bold.otf'];
+const C='pdiv-shell-v3';
+const SHELL=['index.html','app-manifest.json','icons/icon-180.png','icons/icon-192.png','fonts/Inter-Regular.otf','fonts/Inter-SemiBold.otf','fonts/Inter-Bold.otf','fonts/InterDisplay-Bold.otf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
