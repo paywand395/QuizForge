@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "updated": "2026-11-29",
   "items": [
     {
@@ -23,25 +23,6 @@
       ]
     },
     {
-      "id": "redbull-spec-ad",
-      "kind": "motion",
-      "type": "video",
-      "title": "Red Bull: Find Your Wings",
-      "subtitle": "Unofficial spec ad, beat-synced to Silo.",
-      "date": "2026-11-29",
-      "duration": "0:50",
-      "ratio": "16:9",
-      "res": "1080p",
-      "src": "media/redbull-spec-ad.mp4",
-      "poster": "posters/redbull-spec-ad.jpg",
-      "filename": "redbull-spec-ad.mp4",
-      "tags": [
-        "red bull",
-        "spec ad",
-        "english"
-      ]
-    },
-    {
       "id": "kj-support-kurdish",
       "kind": "kj",
       "type": "video",
@@ -60,6 +41,126 @@
         "kurdish",
         "reel"
       ]
+    },
+    {
+      "id": "kj-support-arabic",
+      "kind": "kj",
+      "type": "video",
+      "title": "KJ Support (Arabic)",
+      "subtitle": "KJ Support services reel for Arabic clients. Arabic line: 0770 949 6464.",
+      "date": "2026-11-28",
+      "duration": "0:28",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/kj-support-arabic.mp4",
+      "poster": "posters/kj-support-arabic.jpg",
+      "filename": "kj-support-arabic.mp4",
+      "tags": []
+    },
+    {
+      "id": "kj-support-english",
+      "kind": "kj",
+      "type": "video",
+      "title": "KJ Support (English)",
+      "subtitle": "KJ Support services reel in English.",
+      "date": "2026-11-28",
+      "duration": "0:28",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/kj-support-english.mp4",
+      "poster": "posters/kj-support-english.jpg",
+      "filename": "kj-support-english.mp4",
+      "tags": []
+    },
+    {
+      "id": "vision-margin-call",
+      "kind": "motion",
+      "type": "video",
+      "title": "Vision Reel 001: Margin Call",
+      "subtitle": "Wealth-style reel for the Vision page, clean version.",
+      "date": "2026-11-24",
+      "duration": "1:29",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/vision-margin-call.mp4",
+      "poster": "posters/vision-margin-call.jpg",
+      "filename": "vision-margin-call.mp4",
+      "tags": []
+    },
+    {
+      "id": "motion-3d-cinematic",
+      "kind": "motion",
+      "type": "video",
+      "title": "MOTION: 3D Cinematic",
+      "subtitle": "3D cinematic motion piece with music.",
+      "date": "2026-11-19",
+      "duration": "0:21",
+      "ratio": "16:9",
+      "res": "1080p",
+      "src": "media/motion-3d-cinematic.mp4",
+      "poster": "posters/motion-3d-cinematic.jpg",
+      "filename": "motion-3d-cinematic.mp4",
+      "tags": []
+    },
+    {
+      "id": "random-motion",
+      "kind": "motion",
+      "type": "video",
+      "title": "Random Motion",
+      "subtitle": "Abstract motion graphics.",
+      "date": "2026-11-19",
+      "duration": "0:19",
+      "ratio": "16:9",
+      "res": "1080p",
+      "src": "media/random-motion.mp4",
+      "poster": "posters/random-motion.jpg",
+      "filename": "random-motion.mp4",
+      "tags": []
+    },
+    {
+      "id": "nova-brand-opener",
+      "kind": "motion",
+      "type": "video",
+      "title": "NOVA Brand Opener",
+      "subtitle": "15-second brand opener with sound.",
+      "date": "2026-11-18",
+      "duration": "0:15",
+      "ratio": "16:9",
+      "res": "1080p",
+      "src": "media/nova-brand-opener.mp4",
+      "poster": "posters/nova-brand-opener.jpg",
+      "filename": "nova-brand-opener.mp4",
+      "tags": []
+    },
+    {
+      "id": "kj-weltrade-partnership",
+      "kind": "motion",
+      "type": "video",
+      "title": "KJ × Weltrade: Official Partnership",
+      "subtitle": "Partnership announcement from the Weltrade Summit 2026, real footage.",
+      "date": "2026-11-16",
+      "duration": "0:40",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/kj-weltrade-partnership.mp4",
+      "poster": "posters/kj-weltrade-partnership.jpg",
+      "filename": "kj-weltrade-partnership.mp4",
+      "tags": []
+    },
+    {
+      "id": "trade-travels-ku",
+      "kind": "motion",
+      "type": "video",
+      "title": "How Your Trade Travels (Kurdish)",
+      "subtitle": "Isometric explainer: an order going from phone to broker to market. Night look, Sorani.",
+      "date": "2026-11-13",
+      "duration": "0:35",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/trade-travels-ku.mp4",
+      "poster": "posters/trade-travels-ku.jpg",
+      "filename": "trade-travels-ku.mp4",
+      "tags": []
     }
   ]
 }
