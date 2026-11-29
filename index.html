@@ -175,10 +175,11 @@ button:focus-visible,a:focus-visible,.card:focus-visible{outline:2px solid var(-
 /* Web (iPhone) bridge: same calls the Android app provides */
 (function(){
   const KEY='pdiv-manifest';
+  const MEDIA='https://cdn.jsdelivr.net/gh/paywand395/QuizForge@pdiv-studio/';
   function load(){
     fetch('manifest.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()})
-     .then(t=>{JSON.parse(t);try{localStorage.setItem(KEY,t)}catch(e){};window.pdLoad(t,'',false)})
-     .catch(()=>{let c=null;try{c=localStorage.getItem(KEY)}catch(e){}; if(c)window.pdLoad(c,'',true);else window.pdFail()});
+     .then(t=>{JSON.parse(t);try{localStorage.setItem(KEY,t)}catch(e){};window.pdLoad(t,MEDIA,false)})
+     .catch(()=>{let c=null;try{c=localStorage.getItem(KEY)}catch(e){}; if(c)window.pdLoad(c,MEDIA,true);else window.pdFail()});
   }
   window.Android={
     ready:load, refresh:load,
