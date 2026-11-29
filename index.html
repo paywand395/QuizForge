@@ -215,8 +215,10 @@ function setItems(json,stale){
 }
 function load(manual){
   const b=$('#rf');b.classList.add('spin');
-  fetch('manifest.json?t='+Math.floor(Date.now()/30000),{cache:'no-store'})
+  const bust=Math.floor(Date.now()/30000);
+  fetch('https://raw.githubusercontent.com/paywand395/QuizForge/pdiv-studio/manifest.json?t='+bust,{cache:'no-store'})
    .then(r=>{if(!r.ok)throw 0;return r.text()})
+   .catch(()=>fetch('manifest.json?t='+bust,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}))
    .then(t=>{JSON.parse(t);store.set('manifest',t);const before=ITEMS.length;setItems(t,false);if(manual)toast(ITEMS.length>before&&before?`${ITEMS.length-before} new`:'Up to date')})
    .catch(()=>{const c=store.get('manifest',null);if(c)setItems(c,true);else{STATE='error';render()}})
    .finally(()=>setTimeout(()=>b.classList.remove('spin'),500));
