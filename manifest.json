@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "updated": "2026-11-29",
   "items": [
     {
@@ -73,21 +73,6 @@
       "tags": []
     },
     {
-      "id": "vision-margin-call",
-      "kind": "motion",
-      "type": "video",
-      "title": "Vision Reel 001: Margin Call",
-      "subtitle": "Wealth-style reel for the Vision page, clean version.",
-      "date": "2026-11-24",
-      "duration": "1:29",
-      "ratio": "9:16",
-      "res": "1080×1920",
-      "src": "media/vision-margin-call.mp4",
-      "poster": "posters/vision-margin-call.jpg",
-      "filename": "vision-margin-call.mp4",
-      "tags": []
-    },
-    {
       "id": "motion-3d-cinematic",
       "kind": "motion",
       "type": "video",
@@ -100,51 +85,6 @@
       "src": "media/motion-3d-cinematic.mp4",
       "poster": "posters/motion-3d-cinematic.jpg",
       "filename": "motion-3d-cinematic.mp4",
-      "tags": []
-    },
-    {
-      "id": "random-motion",
-      "kind": "motion",
-      "type": "video",
-      "title": "Random Motion",
-      "subtitle": "Abstract motion graphics.",
-      "date": "2026-11-19",
-      "duration": "0:19",
-      "ratio": "16:9",
-      "res": "1080p",
-      "src": "media/random-motion.mp4",
-      "poster": "posters/random-motion.jpg",
-      "filename": "random-motion.mp4",
-      "tags": []
-    },
-    {
-      "id": "nova-brand-opener",
-      "kind": "motion",
-      "type": "video",
-      "title": "NOVA Brand Opener",
-      "subtitle": "15-second brand opener with sound.",
-      "date": "2026-11-18",
-      "duration": "0:15",
-      "ratio": "16:9",
-      "res": "1080p",
-      "src": "media/nova-brand-opener.mp4",
-      "poster": "posters/nova-brand-opener.jpg",
-      "filename": "nova-brand-opener.mp4",
-      "tags": []
-    },
-    {
-      "id": "kj-weltrade-partnership",
-      "kind": "motion",
-      "type": "video",
-      "title": "KJ × Weltrade: Official Partnership",
-      "subtitle": "Partnership announcement from the Weltrade Summit 2026, real footage.",
-      "date": "2026-11-16",
-      "duration": "0:40",
-      "ratio": "9:16",
-      "res": "1080×1920",
-      "src": "media/kj-weltrade-partnership.mp4",
-      "poster": "posters/kj-weltrade-partnership.jpg",
-      "filename": "kj-weltrade-partnership.mp4",
       "tags": []
     },
     {
