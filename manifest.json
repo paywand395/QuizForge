@@ -84,6 +84,27 @@
       "lang": "ku"
     },
     {
+      "id": "kj-pitch-want-in-en-916",
+      "kind": "motion",
+      "type": "video",
+      "title": "KJ Company: Want In? (English · 9:16)",
+      "subtitle": "Vertical 9:16 English version in Paywand's own voice, for Reels, TikTok and Stories.",
+      "date": "2026-11-30",
+      "duration": "0:51",
+      "ratio": "9:16",
+      "res": "1080×1920 · 60 fps",
+      "src": "media/kj-pitch-want-in-en-916-v1.mp4",
+      "poster": "posters/kj-pitch-want-in-en-916-v1.jpg",
+      "filename": "kj-pitch-want-in-en-916-v1.mp4",
+      "tags": [
+        "kj",
+        "pitch",
+        "english",
+        "reel"
+      ],
+      "lang": "en"
+    },
+    {
       "id": "kj-pitch-want-in",
       "kind": "motion",
       "type": "video",
