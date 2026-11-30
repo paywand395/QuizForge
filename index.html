@@ -150,6 +150,11 @@ button:focus-visible,.card:focus-visible{outline:2px solid var(--accent);outline
 .reel .tapheart.go{animation:pop .7s ease-out}
 @keyframes pop{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.4) translateY(-30px)}}
 .rtitle{position:fixed;z-index:16;top:calc(env(safe-area-inset-top,0px) + 18px);left:max(16px,env(safe-area-inset-left,0px));color:#fff;font-family:var(--display);font-weight:700;font-size:20px;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+#dlsheet{position:fixed;inset:0;z-index:45;background:rgba(3,5,10,.55);display:grid;align-items:end;justify-items:center;padding:0 max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(10px,env(safe-area-inset-left,0px))}
+.dlbox{width:min(520px,100%);background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.dlbar{height:8px;border-radius:4px;background:var(--raised);overflow:hidden}.dlbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.btn[disabled]{opacity:.55}
+a.btn{color:inherit;text-decoration:none}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px) + 20px);z-index:40;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:13px;white-space:nowrap}
 @media (min-width:768px){
   .shell{grid-template-columns:220px minmax(0,1fr);gap:32px;align-items:start}
@@ -316,13 +321,38 @@ function share(i){
   if(navigator.share){navigator.share({title:i.title,text:i.title+' · PDIV Studio',url}).catch(()=>{});return}
   try{navigator.clipboard.writeText(url).then(()=>toast('Link copied'),()=>toast(url))}catch(e){toast(url)}
 }
+/* ---------- downloads: progress sheet; the final save happens on a fresh tap (iOS needs that) ---------- */
+const blobs={};
+function dlSheet(i){
+  let el=document.getElementById('dlsheet');
+  if(!el){el=document.createElement('div');el.id='dlsheet';document.body.appendChild(el)}
+  el.innerHTML=`<div class="dlbox" role="dialog" aria-label="Save video"><div style="display:flex;gap:12px;align-items:center"><img src="${esc(i.poster)}" alt="" style="width:64px;height:40px;object-fit:cover;border-radius:8px;background:#000"><div style="min-width:0"><b style="display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(i.title)}</b><small id="dlmsg" style="color:var(--muted)">Preparing…</small></div></div>
+    <div class="dlbar"><i id="dlfill"></i></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="dlgo" disabled>${icon(I.save,16)}Please wait…</button><a class="btn" id="dlopen" href="${esc(i.src)}" target="_blank" rel="noopener">${icon(I.play,16)}Open video</a><button class="btn" id="dlx">Close</button></div>
+    <small style="color:var(--muted)">If saving doesn't work, tap “Open video”, then use Share → Save Video.</small></div>`;
+  el.hidden=false;el.onclick=e=>{if(e.target===el)el.hidden=true};$('#dlx').onclick=()=>{el.hidden=true};
+  return el;
+}
+window.pdDl=function(state,pct,msg){const m=$('#dlmsg'),f=$('#dlfill'),g=$('#dlgo');if(!m)return;
+  if(state==='progress'){f.style.width=pct+'%';m.textContent='Downloading… '+pct+'%'}
+  else if(state==='done'){f.style.width='100%';m.textContent=msg||'Saved to your gallery (Movies/PDIV Studio)';g.innerHTML=icon(I.save,16)+'Saved';g.disabled=true}
+  else if(state==='error'){m.textContent=msg||'Could not save. Try “Open video”.';g.innerHTML='Try again';g.disabled=false;g.onclick=()=>save(window.__dlItem)}};
 function save(i){
-  const name=i.filename||(i.id+'.mp4');
-  if(NATIVE&&NATIVE.save){NATIVE.save(i.src,name);toast('Downloading…');return}
-  toast('Preparing… then tap Save Video');
-  fetch(i.src).then(r=>r.blob()).then(b=>{const f=new File([b],name,{type:'video/mp4'});
-    if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]});
-    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}).catch(e=>{if(!(e&&e.name==='AbortError'))toast('Could not save')});
+  const name=i.filename||(i.id+'.mp4');window.__dlItem=i;
+  dlSheet(i);
+  if(NATIVE&&NATIVE.save){NATIVE.save(i.src,name);return}      // Android app: native download with progress
+  const done=b=>{blobs[i.id]=b;const f=new File([b],name,{type:'video/mp4'});const g=$('#dlgo');if(!g)return;
+    $('#dlfill').style.width='100%';g.disabled=false;
+    if(navigator.canShare&&navigator.canShare({files:[f]})){$('#dlmsg').textContent='Ready. Tap “Save to Photos”.';g.innerHTML=icon(I.save,16)+'Save to Photos';
+      g.onclick=()=>{navigator.share({files:[f]}).then(()=>{$('#dlmsg').textContent='Done';}).catch(e=>{if(!(e&&e.name==='AbortError'))$('#dlmsg').textContent='Could not open Save. Try “Open video”.'})}}
+    else{$('#dlmsg').textContent='Ready. Tap “Download”.';g.innerHTML=icon(I.save,16)+'Download';
+      g.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();$('#dlmsg').textContent='Downloaded. Check your Downloads.'}}};
+  if(blobs[i.id]){done(blobs[i.id]);return}
+  fetch(i.src).then(async r=>{if(!r.ok)throw new Error('http');const total=+r.headers.get('content-length')||0;
+    if(!r.body||!total){return r.blob()}
+    const rd=r.body.getReader();const parts=[];let got=0;
+    for(;;){const {done:d,value}=await rd.read();if(d)break;parts.push(value);got+=value.length;const pc=Math.floor(got/total*100);const f=$('#dlfill');if(f){f.style.width=pc+'%';$('#dlmsg').textContent='Downloading… '+pc+'%'}}
+    return new Blob(parts,{type:'video/mp4'})}).then(done).catch(()=>window.pdDl('error'));
 }
 function markSeen(id){if(!seen.has(id)){seen.add(id);store.set('seen',[...seen])}}
 function savePos(id,t,d){if(!d)return;if(t>d-1.5||t<1)delete pos[id];else pos[id]=Math.floor(t);store.set('pos',pos)}
