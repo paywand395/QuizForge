@@ -84,6 +84,12 @@ button:focus-visible,.card:focus-visible{outline:2px solid var(--accent);outline
 .lhead button{all:unset;cursor:pointer;color:var(--accent);font-weight:600;font-size:13.5px}
 .lrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,42%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
 .lrow::-webkit-scrollbar{display:none}
+.tgroup{display:grid;gap:8px}
+.thead{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--text)}
+.thead .tn{font-family:"PD Kufi",var(--body);font-size:15px;direction:rtl}
+.thead .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.thead small{color:var(--muted);font-weight:600}
+.chip .tn{font-family:"PD Kufi",var(--body)}
 .lrow .card{scroll-snap-align:start}
 .lpill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--raised);color:var(--fg)}
 .lpill.ku,.lpill.ar{font-family:"PD Kufi",var(--body);font-size:12px}
@@ -184,7 +190,7 @@ a.btn{color:inherit;text-decoration:none}
   </header>
   <div class="ptr" id="ptr">Pull to refresh</div>
   <div class="shell">
-    <aside class="rail"><div class="eyebrow">Library</div><div class="controls" id="railseg"></div><div class="eyebrow">Language</div><div class="controls" id="raillang"></div><div class="eyebrow">Format</div><div class="controls" id="railfmt"></div></aside>
+    <aside class="rail"><div class="eyebrow">Library</div><div class="controls" id="railseg"></div><div class="eyebrow">Language</div><div class="controls" id="raillang"></div><div class="eyebrow">Topic</div><div class="controls" id="railtopic"></div><div class="eyebrow">Format</div><div class="controls" id="railfmt"></div></aside>
     <main style="display:grid;gap:20px;min-width:0">
       <section class="stats" id="stats"></section>
       <section id="hero" style="display:grid;gap:12px"></section>
@@ -217,9 +223,15 @@ const I={grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',play:'M8 5l11
   close:'M6 6l12 12M18 6L6 18',prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',mute:'M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6',sound:'M4 9h4l5-4v14l-5-4H4zM17 8a5 5 0 0 1 0 8M19.5 5.5a9 9 0 0 1 0 13',
   info:'M12 8h.01M11 12h1v5h1M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',loop:'M17 2l3 3-3 3M3 11V9a4 4 0 0 1 4-4h13M7 22l-3-3 3-3M21 13v2a4 4 0 0 1-4 4H4',pip:'M3 5h18v14H3zM12 12h7v5h-7z',full:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'};
 const KLABEL={motion:'Motion graphic',kj:'KJ Trading'};
+const TOPIC={open:{en:'Open account',ku:'کردنەوەی ئەکاونت',ar:'فتح حساب',c:'#4f8cff'},deposit:{en:'Deposit',ku:'پارە دانان',ar:'الإيداع',c:'#2fbf71'},
+  withdraw:{en:'Withdraw',ku:'ڕاکێشانی پارە',ar:'السحب',c:'#f5a524'},unarchive:{en:'Unarchive',ku:'لابردنی ئەرشیف',ar:'إلغاء الأرشفة',c:'#a78bfa'},
+  settings:{en:'Account settings',ku:'ڕێکخستنی ئەکاونت',ar:'إعدادات الحساب',c:'#22c3e6'},telegram:{en:'Telegram',ku:'تێلێگرام',ar:'تيليجرام',c:'#2aabee'},
+  support:{en:'KJ Support',ku:'پشتگیری KJ',ar:'دعم KJ',c:'#ff6b8a'},learn:{en:'Learn',ku:'فێربوون',ar:'تعلّم',c:'#eab308'},promo:{en:'Films',ku:'فیلمەکان',ar:'أفلام',c:'#94a3b8'}};
+const TORDER=['open','deposit','withdraw','unarchive','settings','telegram','support','learn','promo'];
+const tlabel=(k,l)=>TOPIC[k]?(l&&TOPIC[k][l]&&l!=='en'?TOPIC[k][l]:TOPIC[k].en):'';
 const TABS=[{id:'all',label:'All',ic:I.grid},{id:'motion',label:'Motion',ic:I.play},{id:'kj',label:'KJ',ic:I.kj},{id:'reels',label:'Reels',ic:I.reels},{id:'fav',label:'Saved',ic:I.heart}];
 const SORTS=[['new','Newest'],['old','Oldest'],['long','Longest'],['short','Shortest']];
-let ITEMS=[],STATE='loading',tab=store.get('tab','all'),fmt='all',lang=store.get('lang','all'),sort=store.get('sort','new'),query='';
+let ITEMS=[],STATE='loading',tab=store.get('tab','all'),fmt='all',topic='all',lang=store.get('lang','all'),sort=store.get('sort','new'),query='';
 const LANG={en:{label:'English',native:'English',short:'EN'},ku:{label:'Kurdish',native:'کوردی',short:'KU'},ar:{label:'Arabic',native:'العربية',short:'AR'}};
 const lpill=i=>LANG[i.lang]?`<span class="lpill ${i.lang}">${LANG[i.lang].native}</span>`:'';
 let favs=new Set(store.get('favs',[])),seen=new Set(store.get('seen',[])),firstRun=store.get('seen',null)===null,pos=store.get('pos',{});
@@ -252,7 +264,7 @@ function load(manual){
 function list(){
   const q=query.trim().toLowerCase();
   let l=ITEMS.filter(i=>(tab==='all'||tab==='reels'||(tab==='fav'?favs.has(i.id):i.kind===tab))&&(fmt==='all'||(fmt==='v'?(i.ratio||'').startsWith('9'):(i.ratio||'').startsWith('16')))
-    &&(lang==='all'||i.lang===lang)&&(!q||[i.title,i.subtitle,(i.tags||[]).join(' '),LANG[i.lang]?LANG[i.lang].label+' '+LANG[i.lang].native:''].join(' ').toLowerCase().includes(q)));
+    &&(lang==='all'||i.lang===lang)&&(topic==='all'||i.topic===topic)&&(!q||[i.title,i.subtitle,(i.tags||[]).join(' '),TOPIC[i.topic]?Object.values(TOPIC[i.topic]).join(' '):'',LANG[i.lang]?LANG[i.lang].label+' '+LANG[i.lang].native:''].join(' ').toLowerCase().includes(q)));
   const by={new:(a,b)=>(b.date||'').localeCompare(a.date||''),old:(a,b)=>(a.date||'').localeCompare(b.date||''),long:(a,b)=>secs(b.duration)-secs(a.duration),short:(a,b)=>secs(a.duration)-secs(b.duration)}[sort];
   return l.slice().sort(by);
 }
@@ -261,7 +273,10 @@ function chips(){
   const kinds=[['all','All'],['motion','Motion'],['kj','KJ Trading'],['fav','Saved']].map(([k,l])=>`<button class="chip" data-tab="${k}" aria-pressed="${tab===k}">${l}<span class="n">${cnt(k)}</span></button>`).join('');
   const fm=[['all','Any format'],['v','Vertical 9:16'],['w','Wide 16:9']].map(([k,l])=>`<button class="chip" data-fmt="${k}" aria-pressed="${fmt===k}">${l}</button>`).join('');
   const lg=[['all','All languages'],['en','English'],['ku','کوردی · Kurdish'],['ar','العربية · Arabic']].map(([k,l])=>`<button class="chip ${k==='ku'||k==='ar'?k:''}" data-lang="${k}" aria-pressed="${lang===k}">${l}${k!=='all'?`<span class="n">${ITEMS.filter(i=>i.lang===k).length}</span>`:''}</button>`).join('');
-  return {kinds,fm,lg};
+  const pool=ITEMS.filter(i=>lang==='all'||i.lang===lang);
+  const tp=['all',...TORDER.filter(k=>pool.some(i=>i.topic===k))].map(k=>k==='all'?`<button class="chip" data-topic="all" aria-pressed="${topic==='all'}">All topics</button>`:
+    `<button class="chip" data-topic="${k}" aria-pressed="${topic===k}"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:${TOPIC[k].c}"></span>${lang==='ku'||lang==='ar'?`<span class="tn">${TOPIC[k][lang]}</span>`:TOPIC[k].en}<span class="n">${pool.filter(i=>i.topic===k).length}</span></button>`).join('');
+  return {kinds,fm,lg,tp};
 }
 function card(i){
   const p=pos[i.id],pct=p&&secs(i.duration)?Math.min(100,p/secs(i.duration)*100):0;
@@ -269,21 +284,22 @@ function card(i){
     <img class="bgblur" src="${esc(i.poster)}" alt="" loading="lazy"><img class="fg" src="${esc(i.poster)}" alt="" loading="lazy">
     ${i.ratio?`<span class="badge b-ratio">${esc(i.ratio)}</span>`:''}${isNew(i)?'<span class="badge b-new">NEW</span>':''}${i.duration?`<span class="badge b-dur">${esc(i.duration)}</span>`:''}
     ${pct>2&&pct<97?`<span class="prog" style="width:${pct.toFixed(1)}%"></span>`:''}</div>
-    <span class="tag ${esc(i.kind)}">${esc(KLABEL[i.kind]||i.kind)}</span><h3>${esc(i.title)}</h3>
+    <span class="tag ${esc(i.kind)}">${esc(i.topic&&TOPIC[i.topic]?tlabel(i.topic,'en'):(KLABEL[i.kind]||i.kind))}</span><h3>${esc(i.title)}</h3>
     <div class="sub">${favs.has(i.id)?`<span class="fav">${icon(I.heart,13)}</span>`:''}${lpill(i)}${esc(fmtDate(i.date))}</div></button>`;
 }
 function render(){
   $('#tabs').innerHTML=TABS.map(t=>`<button data-tab="${t.id}" aria-pressed="${tab===t.id}">${icon(t.ic)}${t.label}</button>`).join('');
   if(tab==='reels'){showReels();return}
   hideReels();
-  const {kinds,fm,lg}=chips();
-  $('#railseg').innerHTML=kinds; $('#railfmt').innerHTML=fm; $('#raillang').innerHTML=lg;
-  $('#mainctl').innerHTML=kinds+'<span class="sep"></span>'+lg+'<span class="sep"></span>'+fm;
+  const {kinds,fm,lg,tp}=chips();
+  $('#railseg').innerHTML=kinds; $('#railfmt').innerHTML=fm; $('#raillang').innerHTML=lg; $('#railtopic').innerHTML=tp;
+  $('#mainctl').innerHTML=kinds+'<span class="sep"></span>'+lg+'<span class="sep"></span>'+tp+'<span class="sep"></span>'+fm;
   // Kurdish and Arabic sections on the home screen
-  const home=tab==='all'&&lang==='all'&&fmt==='all'&&!query;
+  const home=tab==='all'&&lang==='all'&&fmt==='all'&&topic==='all'&&!query;
   $('#langsecs').innerHTML=home?['ku','ar'].map(k=>{const its=ITEMS.filter(i=>i.lang===k).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
     return `<section class="lsec lang-${k}"><div class="lhead"><h2><span class="native">${LANG[k].native}</span>${LANG[k].label}<small>${its.length} ${its.length===1?'piece':'pieces'}</small></h2>${its.length?`<button data-lang="${k}">See all</button>`:''}</div>
-    ${its.length?`<div class="lrow">${its.map(card).join('')}</div>`:`<div class="empty" style="padding:20px">${LANG[k].label} videos will show up here.</div>`}</section>`}).join(''):'';
+    ${its.length?TORDER.concat(['_']).map(tk=>{const g=its.filter(i=>(i.topic||'_')===tk);if(!g.length)return '';const T=TOPIC[tk];
+      return `<div class="tgroup"><button class="thead" data-langtopic="${k}|${tk}" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:8px"><span class="dot" style="background:${T?T.c:'#888'}"></span><span class="tn">${T?T[k]:'Other'}</span><span>${T?T.en:''}</span><small>${g.length}</small></button><div class="lrow">${g.map(card).join('')}</div></div>`}).join(''):`<div class="empty" style="padding:20px">${LANG[k].label} videos will show up here.</div>`}</section>`}).join(''):'';
   $('#sortbtn').innerHTML=`${icon('M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4',14)}${SORTS.find(s=>s[0]===sort)[1]}`;
   const total=ITEMS.reduce((a,i)=>a+secs(i.duration),0);
   $('#stats').innerHTML=ITEMS.length?`<div class="stat"><b>${ITEMS.length}</b><span>pieces</span></div><div class="stat"><b>${Math.floor(total/60)}:${String(total%60).padStart(2,'0')}</b><span>total runtime</span></div><div class="stat"><b>${favs.size}</b><span>saved</span></div>`:'';
@@ -291,13 +307,15 @@ function render(){
   $('#hero').innerHTML=f&&!query?`<div class="eyebrow">${sort==='new'?'Latest':'Top pick'}</div><button class="feature" data-open="${esc(f.id)}"><div class="media"><img src="${esc(f.poster)}" alt=""><span class="play">${icon(I.play)}</span></div>
     <div class="info"><span class="tag ${esc(f.kind)}">${esc(KLABEL[f.kind]||f.kind)}</span><h2>${esc(f.title)}</h2><p style="margin:0;color:var(--muted)">${esc(f.subtitle||'')}</p>
     <div class="meta"><span>${esc(fmtDate(f.date))}</span>${f.duration?`<span>${esc(f.duration)}</span>`:''}${f.ratio?`<span>${esc(f.ratio)}</span>`:''}</div></div></button>`:'';
-  $('#gridlabel').textContent=(lang!=='all'?LANG[lang].label+' · ':'')+({all:'All work',motion:'Motion graphics',kj:'KJ Trading',fav:'Saved'}[tab]||'All work');
+  $('#gridlabel').textContent=(lang!=='all'?LANG[lang].label+' · ':'')+(topic!=='all'?tlabel(topic,'en')+' · ':'')+({all:'All work',motion:'Motion graphics',kj:'KJ Trading',fav:'Saved'}[tab]||'All work');
   $('#grid').innerHTML=l.length?l.map(card).join(''):`<div class="empty">${STATE==='loading'?'Loading your library…':STATE==='error'?'Could not load your library. Check your connection, then tap refresh.':tab==='fav'?'Tap the heart on any piece to save it here.':ITEMS.length?'Nothing matches.':'New work will show up here.'}</div>`;
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;store.set('tab',tab);render();window.scrollTo({top:0});return}
+  const tpb=e.target.closest('[data-topic]');if(tpb){topic=tpb.dataset.topic;render();return}
+  const ltb=e.target.closest('[data-langtopic]');if(ltb){const [l,t]=ltb.dataset.langtopic.split('|');lang=l;topic=t==='_'?'all':t;store.set('lang',lang);render();$('#gridlabel').scrollIntoView({behavior:'smooth',block:'start'});return}
   const fm=e.target.closest('[data-fmt]');if(fm){fmt=fm.dataset.fmt;render();return}
-  const lgb=e.target.closest('[data-lang]');if(lgb){lang=lgb.dataset.lang;store.set('lang',lang);render();if(lang!=='all')$('#gridlabel').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const lgb=e.target.closest('[data-lang]');if(lgb){lang=lgb.dataset.lang;topic='all';store.set('lang',lang);render();if(lang!=='all')$('#gridlabel').scrollIntoView({behavior:'smooth',block:'start'});return}
   const o=e.target.closest('[data-open]');if(o){if(Date.now()-suppress<700)return;location.hash=o.dataset.open;return}
 });
 $('#sortbtn').onclick=()=>{const i=SORTS.findIndex(s=>s[0]===sort);sort=SORTS[(i+1)%SORTS.length][0];store.set('sort',sort);render()};

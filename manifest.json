@@ -20,7 +20,8 @@
         "pitch",
         "kurdish"
       ],
-      "lang": "ku"
+      "lang": "ku",
+      "topic": "promo"
     },
     {
       "id": "kj-pitch-want-in-ar",
@@ -40,7 +41,8 @@
         "pitch",
         "arabic"
       ],
-      "lang": "ar"
+      "lang": "ar",
+      "topic": "promo"
     },
     {
       "id": "kj-pitch-want-in-en-paywand",
@@ -60,7 +62,8 @@
         "pitch",
         "english"
       ],
-      "lang": "en"
+      "lang": "en",
+      "topic": "promo"
     },
     {
       "id": "kj-pitch-want-in-ku-916",
@@ -81,7 +84,8 @@
         "kurdish",
         "reel"
       ],
-      "lang": "ku"
+      "lang": "ku",
+      "topic": "promo"
     },
     {
       "id": "kj-pitch-want-in-en-916",
@@ -102,7 +106,8 @@
         "english",
         "reel"
       ],
-      "lang": "en"
+      "lang": "en",
+      "topic": "promo"
     },
     {
       "id": "kj-pitch-want-in-ar-916",
@@ -123,7 +128,8 @@
         "arabic",
         "reel"
       ],
-      "lang": "ar"
+      "lang": "ar",
+      "topic": "promo"
     },
     {
       "id": "kj-pitch-want-in",
@@ -143,7 +149,8 @@
         "pitch",
         "english"
       ],
-      "lang": "en"
+      "lang": "en",
+      "topic": "promo"
     },
     {
       "id": "kj-services-ad",
@@ -164,7 +171,8 @@
         "english",
         "motion"
       ],
-      "lang": "en"
+      "lang": "en",
+      "topic": "promo"
     },
     {
       "id": "kj-support-kurdish",
@@ -185,7 +193,8 @@
         "kurdish",
         "reel"
       ],
-      "lang": "ku"
+      "lang": "ku",
+      "topic": "support"
     },
     {
       "id": "kj-support-arabic",
@@ -201,7 +210,8 @@
       "poster": "posters/kj-support-arabic.jpg",
       "filename": "kj-support-arabic.mp4",
       "tags": [],
-      "lang": "ar"
+      "lang": "ar",
+      "topic": "support"
     },
     {
       "id": "kj-support-english",
@@ -217,7 +227,8 @@
       "poster": "posters/kj-support-english.jpg",
       "filename": "kj-support-english.mp4",
       "tags": [],
-      "lang": "en"
+      "lang": "en",
+      "topic": "support"
     },
     {
       "id": "motion-3d-cinematic",
@@ -248,7 +259,316 @@
       "poster": "posters/trade-travels-ku.jpg",
       "filename": "trade-travels-ku.mp4",
       "tags": [],
-      "lang": "ku"
+      "lang": "ku",
+      "topic": "learn"
+    },
+    {
+      "id": "kj-unarchive-ku",
+      "kind": "kj",
+      "type": "video",
+      "title": "لابردنی ئەرشیفی ئایدی · Unarchive your ID",
+      "subtitle": "KJ Support tutorial (Kurdish, vertical)",
+      "date": "2026-11-23",
+      "duration": "1:17",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/kj-unarchive-ku-v1.mp4",
+      "poster": "posters/kj-unarchive-ku-v1.jpg",
+      "filename": "kj-unarchive-ku-v1.mp4",
+      "tags": [
+        "kj",
+        "tutorial",
+        "unarchive",
+        "kurdish"
+      ],
+      "lang": "ku",
+      "topic": "unarchive"
+    },
+    {
+      "id": "kj-withdraw-karzan-ku",
+      "kind": "kj",
+      "type": "video",
+      "title": "ڕاکێشانی پارە لە ڕێگەی کارزان جەلال · Withdraw via Karzan Jalal",
+      "subtitle": "KJ Support tutorial (Kurdish, vertical)",
+      "date": "2026-11-21",
+      "duration": "1:26",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/kj-withdraw-karzan-ku-v1.mp4",
+      "poster": "posters/kj-withdraw-karzan-ku-v1.jpg",
+      "filename": "kj-withdraw-karzan-ku-v1.mp4",
+      "tags": [
+        "kj",
+        "tutorial",
+        "withdraw",
+        "kurdish"
+      ],
+      "lang": "ku",
+      "topic": "withdraw"
+    },
+    {
+      "id": "kj-new-id-withdraw-ku",
+      "kind": "kj",
+      "type": "video",
+      "title": "ئایدی نوێ بۆ ڕاکێشانی قازانج · New ID to withdraw profit",
+      "subtitle": "KJ Support tutorial (Kurdish, vertical)",
+      "date": "2026-11-22",
+      "duration": "1:32",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/kj-new-id-withdraw-ku-v1.mp4",
+      "poster": "posters/kj-new-id-withdraw-ku-v1.jpg",
+      "filename": "kj-new-id-withdraw-ku-v1.mp4",
+      "tags": [
+        "kj",
+        "tutorial",
+        "withdraw",
+        "kurdish"
+      ],
+      "lang": "ku",
+      "topic": "withdraw"
+    },
+    {
+      "id": "kj-open-account-ku",
+      "kind": "kj",
+      "type": "video",
+      "title": "کردنەوەی ئەکاونت و MT5 · Open an account + MT5",
+      "subtitle": "KJ Support tutorial (Kurdish, vertical)",
+      "date": "2026-11-21",
+      "duration": "1:51",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/kj-open-account-ku-v1.mp4",
+      "poster": "posters/kj-open-account-ku-v1.jpg",
+      "filename": "kj-open-account-ku-v1.mp4",
+      "tags": [
+        "kj",
+        "tutorial",
+        "open",
+        "kurdish"
+      ],
+      "lang": "ku",
+      "topic": "open"
+    },
+    {
+      "id": "kj-partner-change-ku",
+      "kind": "kj",
+      "type": "video",
+      "title": "گۆڕینی پارتنەر کۆد · Change partner code",
+      "subtitle": "KJ Support tutorial (Kurdish, vertical)",
+      "date": "2026-11-21",
+      "duration": "2:16",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/kj-partner-change-ku-v1.mp4",
+      "poster": "posters/kj-partner-change-ku-v1.jpg",
+      "filename": "kj-partner-change-ku-v1.mp4",
+      "tags": [
+        "kj",
+        "tutorial",
+        "settings",
+        "kurdish"
+      ],
+      "lang": "ku",
+      "topic": "settings"
+    },
+    {
+      "id": "kj-leverage-ku",
+      "kind": "kj",
+      "type": "video",
+      "title": "گۆڕینی لیڤەرێج · Change leverage",
+      "subtitle": "KJ Support tutorial (Kurdish, vertical)",
+      "date": "2026-11-21",
+      "duration": "0:41",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/kj-leverage-ku-v1.mp4",
+      "poster": "posters/kj-leverage-ku-v1.jpg",
+      "filename": "kj-leverage-ku-v1.mp4",
+      "tags": [
+        "kj",
+        "tutorial",
+        "settings",
+        "kurdish"
+      ],
+      "lang": "ku",
+      "topic": "settings"
+    },
+    {
+      "id": "kj-telegram-proxy-ku",
+      "kind": "kj",
+      "type": "video",
+      "title": "پرۆکسی تێلێگرام · Telegram proxy",
+      "subtitle": "KJ Support tutorial (Kurdish, vertical)",
+      "date": "2026-11-22",
+      "duration": "0:10",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/kj-telegram-proxy-ku-v1.mp4",
+      "poster": "posters/kj-telegram-proxy-ku-v1.jpg",
+      "filename": "kj-telegram-proxy-ku-v1.mp4",
+      "tags": [
+        "kj",
+        "tutorial",
+        "telegram",
+        "kurdish"
+      ],
+      "lang": "ku",
+      "topic": "telegram"
+    },
+    {
+      "id": "kj-unarchive-ar",
+      "kind": "kj",
+      "type": "video",
+      "title": "إلغاء أرشفة الحساب · Unarchive your account",
+      "subtitle": "KJ Support tutorial (Arabic, vertical)",
+      "date": "2026-11-21",
+      "duration": "0:27",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/kj-unarchive-ar-v1.mp4",
+      "poster": "posters/kj-unarchive-ar-v1.jpg",
+      "filename": "kj-unarchive-ar-v1.mp4",
+      "tags": [
+        "kj",
+        "tutorial",
+        "unarchive",
+        "arabic"
+      ],
+      "lang": "ar",
+      "topic": "unarchive"
+    },
+    {
+      "id": "kj-withdraw-karzan-ar",
+      "kind": "kj",
+      "type": "video",
+      "title": "السحب عن طريق كارزان جلال · Withdraw via Karzan Jalal",
+      "subtitle": "KJ Support tutorial (Arabic, vertical)",
+      "date": "2026-11-21",
+      "duration": "0:41",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/kj-withdraw-karzan-ar-v1.mp4",
+      "poster": "posters/kj-withdraw-karzan-ar-v1.jpg",
+      "filename": "kj-withdraw-karzan-ar-v1.mp4",
+      "tags": [
+        "kj",
+        "tutorial",
+        "withdraw",
+        "arabic"
+      ],
+      "lang": "ar",
+      "topic": "withdraw"
+    },
+    {
+      "id": "kj-new-account-ar",
+      "kind": "kj",
+      "type": "video",
+      "title": "فتح حساب جديد من التطبيق · New account (app)",
+      "subtitle": "KJ Support tutorial (Arabic, vertical)",
+      "date": "2026-11-21",
+      "duration": "0:24",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/kj-new-account-ar-v1.mp4",
+      "poster": "posters/kj-new-account-ar-v1.jpg",
+      "filename": "kj-new-account-ar-v1.mp4",
+      "tags": [
+        "kj",
+        "tutorial",
+        "open",
+        "arabic"
+      ],
+      "lang": "ar",
+      "topic": "open"
+    },
+    {
+      "id": "kj-new-account-web-ar",
+      "kind": "kj",
+      "type": "video",
+      "title": "فتح حساب من الموقع · New account (website)",
+      "subtitle": "KJ Support tutorial (Arabic, vertical)",
+      "date": "2026-11-21",
+      "duration": "0:20",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/kj-new-account-web-ar-v1.mp4",
+      "poster": "posters/kj-new-account-web-ar-v1.jpg",
+      "filename": "kj-new-account-web-ar-v1.mp4",
+      "tags": [
+        "kj",
+        "tutorial",
+        "open",
+        "arabic"
+      ],
+      "lang": "ar",
+      "topic": "open"
+    },
+    {
+      "id": "kj-telegram-proxy-ar",
+      "kind": "kj",
+      "type": "video",
+      "title": "بروكسي تيليجرام · Telegram proxy",
+      "subtitle": "KJ Support tutorial (Arabic, vertical)",
+      "date": "2026-11-18",
+      "duration": "0:10",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/kj-telegram-proxy-ar-v1.mp4",
+      "poster": "posters/kj-telegram-proxy-ar-v1.jpg",
+      "filename": "kj-telegram-proxy-ar-v1.mp4",
+      "tags": [
+        "kj",
+        "tutorial",
+        "telegram",
+        "arabic"
+      ],
+      "lang": "ar",
+      "topic": "telegram"
+    },
+    {
+      "id": "kj-superqi-qr-ar",
+      "kind": "kj",
+      "type": "video",
+      "title": "سوبر كي: إرسال رمز QR على تيليجرام · Super Qi QR to Telegram",
+      "subtitle": "KJ Support tutorial (Arabic, vertical)",
+      "date": "2026-11-19",
+      "duration": "0:16",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/kj-superqi-qr-ar-v1.mp4",
+      "poster": "posters/kj-superqi-qr-ar-v1.jpg",
+      "filename": "kj-superqi-qr-ar-v1.mp4",
+      "tags": [
+        "kj",
+        "tutorial",
+        "deposit",
+        "arabic"
+      ],
+      "lang": "ar",
+      "topic": "deposit"
+    },
+    {
+      "id": "kj-superqi-tx-ar",
+      "kind": "kj",
+      "type": "video",
+      "title": "سوبر كي: تفاصيل المعاملة على تيليجرام · Super Qi transaction details",
+      "subtitle": "KJ Support tutorial (Arabic, vertical)",
+      "date": "2026-11-19",
+      "duration": "0:21",
+      "ratio": "9:16",
+      "res": "1080×1920",
+      "src": "media/kj-superqi-tx-ar-v1.mp4",
+      "poster": "posters/kj-superqi-tx-ar-v1.jpg",
+      "filename": "kj-superqi-tx-ar-v1.mp4",
+      "tags": [
+        "kj",
+        "tutorial",
+        "deposit",
+        "arabic"
+      ],
+      "lang": "ar",
+      "topic": "deposit"
     }
   ]
 }
