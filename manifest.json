@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 9,
   "updated": "2026-11-29",
   "items": [
     {
@@ -19,7 +19,8 @@
         "kj",
         "pitch",
         "english"
-      ]
+      ],
+      "lang": "en"
     },
     {
       "id": "kj-services-ad",
@@ -39,7 +40,8 @@
         "services",
         "english",
         "motion"
-      ]
+      ],
+      "lang": "en"
     },
     {
       "id": "kj-support-kurdish",
@@ -59,7 +61,8 @@
         "support",
         "kurdish",
         "reel"
-      ]
+      ],
+      "lang": "ku"
     },
     {
       "id": "kj-support-arabic",
@@ -74,7 +77,8 @@
       "src": "media/kj-support-arabic.mp4",
       "poster": "posters/kj-support-arabic.jpg",
       "filename": "kj-support-arabic.mp4",
-      "tags": []
+      "tags": [],
+      "lang": "ar"
     },
     {
       "id": "kj-support-english",
@@ -89,7 +93,8 @@
       "src": "media/kj-support-english.mp4",
       "poster": "posters/kj-support-english.jpg",
       "filename": "kj-support-english.mp4",
-      "tags": []
+      "tags": [],
+      "lang": "en"
     },
     {
       "id": "motion-3d-cinematic",
@@ -119,7 +124,8 @@
       "src": "media/trade-travels-ku.mp4",
       "poster": "posters/trade-travels-ku.jpg",
       "filename": "trade-travels-ku.mp4",
-      "tags": []
+      "tags": [],
+      "lang": "ku"
     }
   ]
 }

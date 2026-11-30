@@ -17,6 +17,8 @@
 @font-face{font-family:"PD Body";src:url(fonts/Inter-Regular.otf);font-weight:400}
 @font-face{font-family:"PD Body";src:url(fonts/Inter-SemiBold.otf);font-weight:500 600}
 @font-face{font-family:"PD Body";src:url(fonts/Inter-Bold.otf);font-weight:700 800}
+@font-face{font-family:"PD Kufi";src:url(fonts/NotoKufiArabic-500.woff2) format("woff2");font-weight:400 600}
+@font-face{font-family:"PD Kufi";src:url(fonts/NotoKufiArabic-700.woff2) format("woff2");font-weight:700 800}
 /* Layout: phone = sticky header + feed + 5-tab bar; tablet = left rail + grid. Reels = full-screen snap feed. */
 :root{
   --bg:#07090f;--surface:#0f131d;--raised:#161b28;--line:#232a3b;--fg:#eef1f8;--muted:#8b93a8;
@@ -73,6 +75,19 @@ button:focus-visible,.card:focus-visible{outline:2px solid var(--accent);outline
 .chip[aria-pressed="true"] .n{color:inherit;opacity:.6}
 .sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ku,.ar{font-family:"PD Kufi",var(--body)}
+.lsec{display:grid;gap:12px}
+.lhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.lhead h2{margin:0;display:flex;align-items:baseline;gap:10px;font-family:var(--display);font-size:20px}
+.lhead h2 .native{font-family:"PD Kufi",var(--body);font-weight:700;font-size:24px;direction:rtl}
+.lhead h2 small{font-family:var(--body);font-size:13px;font-weight:600;color:var(--muted)}
+.lhead button{all:unset;cursor:pointer;color:var(--accent);font-weight:600;font-size:13.5px}
+.lrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,42%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
+.lrow::-webkit-scrollbar{display:none}
+.lrow .card{scroll-snap-align:start}
+.lpill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--raised);color:var(--fg)}
+.lpill.ku,.lpill.ar{font-family:"PD Kufi",var(--body);font-size:12px}
+.lsec.lang-ku .lhead h2 .native{color:#ffb547}.lsec.lang-ar .lhead h2 .native{color:#69db83}
 .card{all:unset;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;display:grid;gap:9px;cursor:pointer;min-width:0;position:relative}
 .thumb{position:relative;aspect-ratio:4/5;max-width:100%;border-radius:16px;overflow:hidden;background:var(--raised);border:1px solid var(--line)}
 .thumb .bgblur{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(22px) saturate(1.3);opacity:.55}
@@ -149,6 +164,7 @@ button:focus-visible,.card:focus-visible{outline:2px solid var(--accent);outline
   .heart{display:grid;opacity:0;transition:opacity .15s}.card:hover .heart{opacity:1}
 }
 @media (min-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:768px){.lrow{grid-auto-columns:minmax(200px,23%)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -163,10 +179,11 @@ button:focus-visible,.card:focus-visible{outline:2px solid var(--accent);outline
   </header>
   <div class="ptr" id="ptr">Pull to refresh</div>
   <div class="shell">
-    <aside class="rail"><div class="eyebrow">Library</div><div class="controls" id="railseg"></div><div class="eyebrow">Format</div><div class="controls" id="railfmt"></div></aside>
+    <aside class="rail"><div class="eyebrow">Library</div><div class="controls" id="railseg"></div><div class="eyebrow">Language</div><div class="controls" id="raillang"></div><div class="eyebrow">Format</div><div class="controls" id="railfmt"></div></aside>
     <main style="display:grid;gap:20px;min-width:0">
       <section class="stats" id="stats"></section>
       <section id="hero" style="display:grid;gap:12px"></section>
+      <div id="langsecs" style="display:grid;gap:22px"></div>
       <div class="controls" id="mainctl"></div>
       <section style="display:grid;gap:12px">
         <div style="display:flex;justify-content:space-between;align-items:center"><div class="eyebrow" id="gridlabel">All work</div><button class="chip" id="sortbtn" style="padding:6px 12px;font-size:12.5px"></button></div>
@@ -197,7 +214,9 @@ const I={grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',play:'M8 5l11
 const KLABEL={motion:'Motion graphic',kj:'KJ Trading'};
 const TABS=[{id:'all',label:'All',ic:I.grid},{id:'motion',label:'Motion',ic:I.play},{id:'kj',label:'KJ',ic:I.kj},{id:'reels',label:'Reels',ic:I.reels},{id:'fav',label:'Saved',ic:I.heart}];
 const SORTS=[['new','Newest'],['old','Oldest'],['long','Longest'],['short','Shortest']];
-let ITEMS=[],STATE='loading',tab=store.get('tab','all'),fmt='all',sort=store.get('sort','new'),query='';
+let ITEMS=[],STATE='loading',tab=store.get('tab','all'),fmt='all',lang=store.get('lang','all'),sort=store.get('sort','new'),query='';
+const LANG={en:{label:'English',native:'English',short:'EN'},ku:{label:'Kurdish',native:'کوردی',short:'KU'},ar:{label:'Arabic',native:'العربية',short:'AR'}};
+const lpill=i=>LANG[i.lang]?`<span class="lpill ${i.lang}">${LANG[i.lang].native}</span>`:'';
 let favs=new Set(store.get('favs',[])),seen=new Set(store.get('seen',[])),firstRun=store.get('seen',null)===null,pos=store.get('pos',{});
 const secs=d=>{const m=String(d||'').split(':').map(Number);return m.length===2?m[0]*60+m[1]:0};
 const fmtDate=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}catch(e){return d}};
@@ -228,7 +247,7 @@ function load(manual){
 function list(){
   const q=query.trim().toLowerCase();
   let l=ITEMS.filter(i=>(tab==='all'||tab==='reels'||(tab==='fav'?favs.has(i.id):i.kind===tab))&&(fmt==='all'||(fmt==='v'?(i.ratio||'').startsWith('9'):(i.ratio||'').startsWith('16')))
-    &&(!q||[i.title,i.subtitle,(i.tags||[]).join(' ')].join(' ').toLowerCase().includes(q)));
+    &&(lang==='all'||i.lang===lang)&&(!q||[i.title,i.subtitle,(i.tags||[]).join(' '),LANG[i.lang]?LANG[i.lang].label+' '+LANG[i.lang].native:''].join(' ').toLowerCase().includes(q)));
   const by={new:(a,b)=>(b.date||'').localeCompare(a.date||''),old:(a,b)=>(a.date||'').localeCompare(b.date||''),long:(a,b)=>secs(b.duration)-secs(a.duration),short:(a,b)=>secs(a.duration)-secs(b.duration)}[sort];
   return l.slice().sort(by);
 }
@@ -236,7 +255,8 @@ const cnt=k=>k==='all'?ITEMS.length:k==='fav'?ITEMS.filter(i=>favs.has(i.id)).le
 function chips(){
   const kinds=[['all','All'],['motion','Motion'],['kj','KJ Trading'],['fav','Saved']].map(([k,l])=>`<button class="chip" data-tab="${k}" aria-pressed="${tab===k}">${l}<span class="n">${cnt(k)}</span></button>`).join('');
   const fm=[['all','Any format'],['v','Vertical 9:16'],['w','Wide 16:9']].map(([k,l])=>`<button class="chip" data-fmt="${k}" aria-pressed="${fmt===k}">${l}</button>`).join('');
-  return {kinds,fm};
+  const lg=[['all','All languages'],['en','English'],['ku','کوردی · Kurdish'],['ar','العربية · Arabic']].map(([k,l])=>`<button class="chip ${k==='ku'||k==='ar'?k:''}" data-lang="${k}" aria-pressed="${lang===k}">${l}${k!=='all'?`<span class="n">${ITEMS.filter(i=>i.lang===k).length}</span>`:''}</button>`).join('');
+  return {kinds,fm,lg};
 }
 function card(i){
   const p=pos[i.id],pct=p&&secs(i.duration)?Math.min(100,p/secs(i.duration)*100):0;
@@ -245,15 +265,20 @@ function card(i){
     ${i.ratio?`<span class="badge b-ratio">${esc(i.ratio)}</span>`:''}${isNew(i)?'<span class="badge b-new">NEW</span>':''}${i.duration?`<span class="badge b-dur">${esc(i.duration)}</span>`:''}
     ${pct>2&&pct<97?`<span class="prog" style="width:${pct.toFixed(1)}%"></span>`:''}</div>
     <span class="tag ${esc(i.kind)}">${esc(KLABEL[i.kind]||i.kind)}</span><h3>${esc(i.title)}</h3>
-    <div class="sub">${favs.has(i.id)?`<span class="fav">${icon(I.heart,13)}</span>`:''}${esc(fmtDate(i.date))}</div></button>`;
+    <div class="sub">${favs.has(i.id)?`<span class="fav">${icon(I.heart,13)}</span>`:''}${lpill(i)}${esc(fmtDate(i.date))}</div></button>`;
 }
 function render(){
   $('#tabs').innerHTML=TABS.map(t=>`<button data-tab="${t.id}" aria-pressed="${tab===t.id}">${icon(t.ic)}${t.label}</button>`).join('');
   if(tab==='reels'){showReels();return}
   hideReels();
-  const {kinds,fm}=chips();
-  $('#railseg').innerHTML=kinds; $('#railfmt').innerHTML=fm;
-  $('#mainctl').innerHTML=kinds+'<span class="sep"></span>'+fm;
+  const {kinds,fm,lg}=chips();
+  $('#railseg').innerHTML=kinds; $('#railfmt').innerHTML=fm; $('#raillang').innerHTML=lg;
+  $('#mainctl').innerHTML=kinds+'<span class="sep"></span>'+lg+'<span class="sep"></span>'+fm;
+  // Kurdish and Arabic sections on the home screen
+  const home=tab==='all'&&lang==='all'&&fmt==='all'&&!query;
+  $('#langsecs').innerHTML=home?['ku','ar'].map(k=>{const its=ITEMS.filter(i=>i.lang===k).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    return `<section class="lsec lang-${k}"><div class="lhead"><h2><span class="native">${LANG[k].native}</span>${LANG[k].label}<small>${its.length} ${its.length===1?'piece':'pieces'}</small></h2>${its.length?`<button data-lang="${k}">See all</button>`:''}</div>
+    ${its.length?`<div class="lrow">${its.map(card).join('')}</div>`:`<div class="empty" style="padding:20px">${LANG[k].label} videos will show up here.</div>`}</section>`}).join(''):'';
   $('#sortbtn').innerHTML=`${icon('M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4',14)}${SORTS.find(s=>s[0]===sort)[1]}`;
   const total=ITEMS.reduce((a,i)=>a+secs(i.duration),0);
   $('#stats').innerHTML=ITEMS.length?`<div class="stat"><b>${ITEMS.length}</b><span>pieces</span></div><div class="stat"><b>${Math.floor(total/60)}:${String(total%60).padStart(2,'0')}</b><span>total runtime</span></div><div class="stat"><b>${favs.size}</b><span>saved</span></div>`:'';
@@ -261,12 +286,13 @@ function render(){
   $('#hero').innerHTML=f&&!query?`<div class="eyebrow">${sort==='new'?'Latest':'Top pick'}</div><button class="feature" data-open="${esc(f.id)}"><div class="media"><img src="${esc(f.poster)}" alt=""><span class="play">${icon(I.play)}</span></div>
     <div class="info"><span class="tag ${esc(f.kind)}">${esc(KLABEL[f.kind]||f.kind)}</span><h2>${esc(f.title)}</h2><p style="margin:0;color:var(--muted)">${esc(f.subtitle||'')}</p>
     <div class="meta"><span>${esc(fmtDate(f.date))}</span>${f.duration?`<span>${esc(f.duration)}</span>`:''}${f.ratio?`<span>${esc(f.ratio)}</span>`:''}</div></div></button>`:'';
-  $('#gridlabel').textContent={all:'All work',motion:'Motion graphics',kj:'KJ Trading',fav:'Saved'}[tab]||'All work';
+  $('#gridlabel').textContent=(lang!=='all'?LANG[lang].label+' · ':'')+({all:'All work',motion:'Motion graphics',kj:'KJ Trading',fav:'Saved'}[tab]||'All work');
   $('#grid').innerHTML=l.length?l.map(card).join(''):`<div class="empty">${STATE==='loading'?'Loading your library…':STATE==='error'?'Could not load your library. Check your connection, then tap refresh.':tab==='fav'?'Tap the heart on any piece to save it here.':ITEMS.length?'Nothing matches.':'New work will show up here.'}</div>`;
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;store.set('tab',tab);render();window.scrollTo({top:0});return}
   const fm=e.target.closest('[data-fmt]');if(fm){fmt=fm.dataset.fmt;render();return}
+  const lgb=e.target.closest('[data-lang]');if(lgb){lang=lgb.dataset.lang;store.set('lang',lang);render();if(lang!=='all')$('#gridlabel').scrollIntoView({behavior:'smooth',block:'start'});return}
   const o=e.target.closest('[data-open]');if(o){if(Date.now()-suppress<700)return;location.hash=o.dataset.open;return}
 });
 $('#sortbtn').onclick=()=>{const i=SORTS.findIndex(s=>s[0]===sort);sort=SORTS[(i+1)%SORTS.length][0];store.set('sort',sort);render()};
@@ -317,7 +343,7 @@ function openItem(id){
       <video id="vid" data-id="${esc(i.id)}" src="${esc(i.src)}" poster="${esc(i.poster)}" controls playsinline autoplay preload="metadata"></video></div>
     <div class="details"><span class="tag ${esc(i.kind)}">${esc(KLABEL[i.kind]||i.kind)}</span><h2>${esc(i.title)}</h2>
       ${i.subtitle?`<p>${esc(i.subtitle)}</p>`:''}
-      <div class="meta"><span>${esc(fmtDate(i.date))}</span>${i.duration?`<span>${esc(i.duration)}</span>`:''}${i.ratio?`<span>${esc(i.ratio)}</span>`:''}${i.res?`<span>${esc(i.res)}</span>`:''}</div>
+      <div class="meta">${LANG[i.lang]?`<span>${LANG[i.lang].label}</span>`:''}<span>${esc(fmtDate(i.date))}</span>${i.duration?`<span>${esc(i.duration)}</span>`:''}${i.ratio?`<span>${esc(i.ratio)}</span>`:''}${i.res?`<span>${esc(i.res)}</span>`:''}</div>
       <div class="actions">
         <button class="btn ${favs.has(i.id)?'on':''}" id="vfav">${icon(I.heart,16)}${favs.has(i.id)?'Saved':'Save'}</button>
         <button class="btn" id="vshare">${icon(I.share,16)}Share</button>
