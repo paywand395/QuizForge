@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "updated": "2026-11-29",
   "items": [
     {
@@ -7,14 +7,14 @@
       "kind": "motion",
       "type": "video",
       "title": "KJ Company: Want In?",
-      "subtitle": "Pitch film: \"What if trading felt simple?\" → \"NO WAY.\" → \"YES WAY.\" → kj.company. Synced to Alhanii \"Loser\" (slowed).",
+      "subtitle": "Pitch film with voiceover (ElevenLabs, Jacob L.): \"What if trading felt simple?\" → \"NO WAY.\" → \"YES WAY.\" → kj.company.",
       "date": "2026-11-30",
       "duration": "0:51",
       "ratio": "16:9",
       "res": "1080p · 60 fps",
-      "src": "media/kj-pitch-want-in-v2.mp4",
-      "poster": "posters/kj-pitch-want-in-v2.jpg",
-      "filename": "kj-pitch-want-in-v2.mp4",
+      "src": "media/kj-pitch-want-in-v3.mp4",
+      "poster": "posters/kj-pitch-want-in-v3.jpg",
+      "filename": "kj-pitch-want-in-v3.mp4",
       "tags": [
         "kj",
         "pitch",
