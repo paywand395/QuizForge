@@ -3,69 +3,6 @@
   "updated": "2026-11-29",
   "items": [
     {
-      "id": "kj-pitch-want-in-ku",
-      "kind": "motion",
-      "type": "video",
-      "title": "KJ Company: Want In? (Kurdish)",
-      "subtitle": "Kurdish Sorani version in Paywand's own voice, with the 3D KJ laptop: «ئەی ئەگەر ترەیدکردن ئاسان بێت؟» → «مەحاڵە!» → «مەحاڵ نییە!» → kj.company.",
-      "date": "2026-11-30",
-      "duration": "0:51",
-      "ratio": "16:9",
-      "res": "1080p · 60 fps",
-      "src": "media/kj-pitch-want-in-kurdish-v1.mp4",
-      "poster": "posters/kj-pitch-want-in-kurdish-v1.jpg",
-      "filename": "kj-pitch-want-in-kurdish-v1.mp4",
-      "tags": [
-        "kj",
-        "pitch",
-        "kurdish"
-      ],
-      "lang": "ku",
-      "topic": "promo"
-    },
-    {
-      "id": "kj-pitch-want-in-ar",
-      "kind": "motion",
-      "type": "video",
-      "title": "KJ Company: Want In? (Arabic)",
-      "subtitle": "Arabic version in Paywand's own voice, with the 3D KJ laptop: «ماذا لو كان التداول بسيطاً؟» → «مستحيل!» → «ممكن جداً!» → kj.company.",
-      "date": "2026-11-30",
-      "duration": "0:51",
-      "ratio": "16:9",
-      "res": "1080p · 60 fps",
-      "src": "media/kj-pitch-want-in-ar-v1.mp4",
-      "poster": "posters/kj-pitch-want-in-ar-v1.jpg",
-      "filename": "kj-pitch-want-in-ar-v1.mp4",
-      "tags": [
-        "kj",
-        "pitch",
-        "arabic"
-      ],
-      "lang": "ar",
-      "topic": "promo"
-    },
-    {
-      "id": "kj-pitch-want-in-en-paywand",
-      "kind": "motion",
-      "type": "video",
-      "title": "KJ Company: Want In? (English, Paywand's voice)",
-      "subtitle": "English version in Paywand's own voice, words on screen timed to his delivery, with the 3D KJ laptop.",
-      "date": "2026-11-30",
-      "duration": "0:51",
-      "ratio": "16:9",
-      "res": "1080p · 60 fps",
-      "src": "media/kj-pitch-want-in-en-paywand-v1.mp4",
-      "poster": "posters/kj-pitch-want-in-en-paywand-v1.jpg",
-      "filename": "kj-pitch-want-in-en-paywand-v1.mp4",
-      "tags": [
-        "kj",
-        "pitch",
-        "english"
-      ],
-      "lang": "en",
-      "topic": "promo"
-    },
-    {
       "id": "kj-pitch-want-in-ku-916",
       "kind": "motion",
       "type": "video",
@@ -132,49 +69,6 @@
       "topic": "promo"
     },
     {
-      "id": "kj-pitch-want-in",
-      "kind": "motion",
-      "type": "video",
-      "title": "KJ Company: Want In?",
-      "subtitle": "Pitch film with voiceover (ElevenLabs, Jacob L.) and a 3D KJ laptop: \"What if trading felt simple?\" → \"NO WAY.\" → \"YES WAY.\" → kj.company.",
-      "date": "2026-11-30",
-      "duration": "0:51",
-      "ratio": "16:9",
-      "res": "1080p · 60 fps",
-      "src": "media/kj-pitch-want-in-v6.mp4",
-      "poster": "posters/kj-pitch-want-in-v6.jpg",
-      "filename": "kj-pitch-want-in-v6.mp4",
-      "tags": [
-        "kj",
-        "pitch",
-        "english"
-      ],
-      "lang": "en",
-      "topic": "promo"
-    },
-    {
-      "id": "kj-services-ad",
-      "kind": "motion",
-      "type": "video",
-      "title": "KJ Company: Choose Your Service",
-      "subtitle": "KJ's four services in the Red Bull ad style. Music from 1:33 of LONOWN \"worry\" (slowed), drop on the check badge.",
-      "date": "2026-11-29",
-      "duration": "0:56",
-      "ratio": "16:9",
-      "res": "1080p · 60 fps",
-      "src": "media/kj-services-ad-v3.mp4",
-      "poster": "posters/kj-services-ad-v3.jpg",
-      "filename": "kj-services-ad-v3.mp4",
-      "tags": [
-        "kj",
-        "services",
-        "english",
-        "motion"
-      ],
-      "lang": "en",
-      "topic": "promo"
-    },
-    {
       "id": "kj-support-kurdish",
       "kind": "kj",
       "type": "video",
@@ -229,21 +123,6 @@
       "tags": [],
       "lang": "en",
       "topic": "support"
-    },
-    {
-      "id": "motion-3d-cinematic",
-      "kind": "motion",
-      "type": "video",
-      "title": "MOTION: 3D Cinematic",
-      "subtitle": "3D cinematic motion piece with music.",
-      "date": "2026-11-19",
-      "duration": "0:21",
-      "ratio": "16:9",
-      "res": "1080p",
-      "src": "media/motion-3d-cinematic.mp4",
-      "poster": "posters/motion-3d-cinematic.jpg",
-      "filename": "motion-3d-cinematic.mp4",
-      "tags": []
     },
     {
       "id": "trade-travels-ku",
