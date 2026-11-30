@@ -1,7 +1,26 @@
 {
-  "version": 6,
+  "version": 7,
   "updated": "2026-11-29",
   "items": [
+    {
+      "id": "kj-pitch-want-in",
+      "kind": "motion",
+      "type": "video",
+      "title": "KJ Company: Want In?",
+      "subtitle": "Pitch film: from \"What if trading felt simple?\" to \"NO WAY.\" Synced to Alhanii \"Loser\" (slowed).",
+      "date": "2026-11-30",
+      "duration": "0:49",
+      "ratio": "16:9",
+      "res": "1080p · 60 fps",
+      "src": "media/kj-pitch-want-in.mp4",
+      "poster": "posters/kj-pitch-want-in.jpg",
+      "filename": "kj-pitch-want-in.mp4",
+      "tags": [
+        "kj",
+        "pitch",
+        "english"
+      ]
+    },
     {
       "id": "kj-services-ad",
       "kind": "motion",
