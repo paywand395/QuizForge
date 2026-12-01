@@ -113,6 +113,13 @@ button:focus-visible,.card:focus-visible{outline:2px solid var(--accent);outline
   padding:8px max(10px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
 .tabs button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);padding:4px 8px;border-radius:12px;min-width:56px}
 .tabs button[aria-pressed="true"]{color:var(--accent)}
+.tabs .lgb{width:24px;height:20px;border-radius:6px;display:grid;place-items:center;font:800 10.5px/1 var(--mono);letter-spacing:.02em;border:1.5px solid currentColor}
+.tabs .tl-ku .tlab,.tabs .tl-ar .tlab{font-family:"PD Kufi",var(--body);font-size:11.5px}
+.tabs .tl-ku[aria-pressed="true"]{color:#ffb547}.tabs .tl-ar[aria-pressed="true"]{color:#69db83}.tabs .tl-en[aria-pressed="true"]{color:#8fb0ff}
+.tabs button[aria-pressed="true"] .lgb{color:#0b0d18;border-color:transparent;box-shadow:0 0 14px var(--glow)}
+.tabs .tl-ku{--glow:#ffb547}.tabs .tl-ar{--glow:#69db83}.tabs .tl-en{--glow:#8fb0ff}
+.tabs button[aria-pressed="true"] .lgb{background:var(--glow)}
+.lsec.lang-en .lhead h2 .native{color:#8fb0ff}
 /* viewer */
 .viewer{position:fixed;inset:0;z-index:20;background:rgba(3,5,10,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;place-items:center;
   padding:calc(env(safe-area-inset-top,0px) + 10px) max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(10px,env(safe-area-inset-left,0px));animation:fade .2s ease}
@@ -199,7 +206,7 @@ html[data-skin="aurora"] .feature .info{position:absolute;inset:auto 0 0;padding
 html[data-skin="aurora"] .feature .play{left:auto;right:18px;top:18px;bottom:auto;background:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(12px)}
 html[data-skin="aurora"] .thumb{border-radius:22px;border-color:rgba(255,255,255,.14);box-shadow:0 18px 40px rgba(0,0,0,.35)}
 html[data-skin="aurora"] .chip[aria-pressed="true"]{background:linear-gradient(135deg,#4f7bff,#22c3e6);border-color:transparent;color:#fff;box-shadow:0 6px 24px #3d7bff66}
-html[data-skin="aurora"] .tabs{left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);border-radius:26px;border:1px solid rgba(255,255,255,.14);background:rgba(20,24,40,.55)}
+html[data-skin="aurora"] .tabs{left:0;right:0;bottom:0;border-radius:22px 22px 0 0;border:0;border-top:1px solid rgba(255,255,255,.14);background:rgba(14,17,32,.72)}
 html[data-skin="aurora"] .stat b{background:linear-gradient(90deg,#fff,#9ec2ff);-webkit-background-clip:text;color:transparent}
 
 html[data-skin="aurora"] body{background:transparent}
@@ -241,7 +248,7 @@ html[data-skin="aurora"] .btn.primary{background:linear-gradient(135deg,#3d6bff,
       <section id="hero" style="display:grid;gap:12px"></section>
       <section id="cw" class="lsec cw"></section><div id="langsecs" style="display:grid;gap:22px"></div>
       <div class="controls" id="mainctl"></div>
-      <section style="display:grid;gap:12px">
+      <section id="gridsec" style="display:grid;gap:12px">
         <div style="display:flex;justify-content:space-between;align-items:center"><div class="eyebrow" id="gridlabel">All work</div><button class="chip" id="sortbtn" style="padding:6px 12px;font-size:12.5px"></button></div>
         <div class="grid" id="grid"></div>
       </section>
@@ -279,9 +286,9 @@ const TOPIC={open:{en:'Open account',ku:'کردنەوەی ئەکاونت',ar:'ف
   support:{en:'KJ Support',ku:'پشتگیری KJ',ar:'دعم KJ',c:'#ff6b8a'},learn:{en:'Learn',ku:'فێربوون',ar:'تعلّم',c:'#eab308'},promo:{en:'Films',ku:'فیلمەکان',ar:'أفلام',c:'#94a3b8'}};
 const TORDER=['open','deposit','withdraw','unarchive','settings','telegram','support','learn','promo'];
 const tlabel=(k,l)=>TOPIC[k]?(l&&TOPIC[k][l]&&l!=='en'?TOPIC[k][l]:TOPIC[k].en):'';
-const TABS=[{id:'all',label:'All',ic:I.grid},{id:'motion',label:'Motion',ic:I.play},{id:'kj',label:'KJ',ic:I.kj},{id:'reels',label:'Reels',ic:I.reels},{id:'fav',label:'Saved',ic:I.heart}];
+const TABS=[{id:'all',label:'All',ic:I.grid},{id:'ku',label:'کوردی',lg:'KU'},{id:'ar',label:'العربية',lg:'AR'},{id:'en',label:'English',lg:'EN'},{id:'fav',label:'Saved',ic:I.heart}];
 const SORTS=[['new','Newest'],['popular','Most watched'],['old','Oldest'],['long','Longest'],['short','Shortest']];
-let ITEMS=[],STATE='loading',tab=store.get('tab','all'),fmt='all',topic='all',lang=store.get('lang','all'),sort=store.get('sort','new'),query='';
+let ITEMS=[],STATE='loading',tab=(t=>t==='reels'?'all':t)(store.get('tab','all')),fmt='all',topic='all',lang=store.get('lang','all'),sort=store.get('sort','new'),query='';
 const LANG={en:{label:'English',native:'English',short:'EN'},ku:{label:'Kurdish',native:'کوردی',short:'KU'},ar:{label:'Arabic',native:'العربية',short:'AR'}};
 const lpill=i=>LANG[i.lang]?`<span class="lpill ${i.lang}">${LANG[i.lang].native}</span>`:'';
 let favs=new Set(store.get('favs',[])),seen=new Set(store.get('seen',[])),firstRun=store.get('seen',null)===null,pos=store.get('pos',{});
@@ -317,7 +324,7 @@ function load(manual){
 /* ---------- library ---------- */
 function list(){
   const q=query.trim().toLowerCase();
-  let l=ITEMS.filter(i=>(tab==='all'||tab==='reels'||(tab==='fav'?favs.has(i.id):i.kind===tab))&&(fmt==='all'||(fmt==='v'?(i.ratio||'').startsWith('9'):(i.ratio||'').startsWith('16')))
+  let l=ITEMS.filter(i=>(tab==='all'||tab==='reels'||(LANG[tab]?i.lang===tab:tab==='fav'?favs.has(i.id):i.kind===tab))&&(fmt==='all'||(fmt==='v'?(i.ratio||'').startsWith('9'):(i.ratio||'').startsWith('16')))
     &&(lang==='all'||i.lang===lang)&&(topic==='all'||i.topic===topic)&&(!q||[i.title,i.subtitle,(i.tags||[]).join(' '),TOPIC[i.topic]?Object.values(TOPIC[i.topic]).join(' '):'',LANG[i.lang]?LANG[i.lang].label+' '+LANG[i.lang].native:''].join(' ').toLowerCase().includes(q)));
   const by={new:(a,b)=>(b.date||'').localeCompare(a.date||''),old:(a,b)=>(a.date||'').localeCompare(b.date||''),long:(a,b)=>secs(b.duration)-secs(a.duration),popular:(a,b)=>(plays[b.id]||0)-(plays[a.id]||0)||(b.date||'').localeCompare(a.date||''),short:(a,b)=>secs(a.duration)-secs(b.duration)}[sort];
   return l.slice().sort(by);
@@ -342,7 +349,7 @@ function card(i){
     <div class="sub">${favs.has(i.id)?`<span class="fav">${icon(I.heart,13)}</span>`:''}${lpill(i)}${esc(fmtDate(i.date))}</div></button>`;
 }
 function render(){
-  $('#tabs').innerHTML=TABS.map(t=>`<button data-tab="${t.id}" aria-pressed="${tab===t.id}">${icon(t.ic)}${t.label}</button>`).join('');
+  $('#tabs').innerHTML=TABS.map(t=>`<button data-tab="${t.id}" aria-pressed="${tab===t.id}" class="${t.lg?'tl tl-'+t.id:''}">${t.lg?`<span class="lgb">${t.lg}</span>`:icon(t.ic)}<span class="tlab">${t.label}</span></button>`).join('');
   if(tab==='reels'){showReels();return}
   hideReels();
   const {kinds,fm,lg,tp}=chips();
@@ -350,10 +357,11 @@ function render(){
   $('#mainctl').innerHTML=kinds+'<span class="sep"></span>'+lg+'<span class="sep"></span>'+tp+'<span class="sep"></span>'+fm;
   // Kurdish and Arabic sections on the home screen
   const home=tab==='all'&&lang==='all'&&fmt==='all'&&topic==='all'&&!query;
-  $('#langsecs').innerHTML=home?['ku','ar'].map(k=>{const its=ITEMS.filter(i=>i.lang===k).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-    return `<section class="lsec lang-${k}"><div class="lhead"><h2><span class="native">${LANG[k].native}</span>${LANG[k].label}<small>${its.length} ${its.length===1?'piece':'pieces'}</small></h2>${its.length?`<button data-lang="${k}">See all</button>`:''}</div>
+  const ltab=LANG[tab]&&fmt==='all'&&topic==='all'&&!query;
+  $('#langsecs').innerHTML=(home||ltab)?(ltab?[tab]:['ku','ar','en']).map(k=>{const its=ITEMS.filter(i=>i.lang===k).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    return `<section class="lsec lang-${k}"><div class="lhead"><h2>${k!=='en'?`<span class="native">${LANG[k].native}</span>`:''}${LANG[k].label}<small>${its.length} ${its.length===1?'piece':'pieces'}</small></h2>${its.length&&!ltab?`<button data-tab="${k}">See all</button>`:''}</div>
     ${its.length?TORDER.concat(['_']).map(tk=>{const g=its.filter(i=>(i.topic||'_')===tk);if(!g.length)return '';const T=TOPIC[tk];
-      return `<div class="tgroup"><div style="display:flex;align-items:center"><button class="thead" data-langtopic="${k}|${tk}" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:8px"><span class="dot" style="background:${T?T.c:'#888'}"></span><span class="tn">${T?T[k]:'Other'}</span><span>${T?T.en:''}</span><small>${g.length}</small></button>${g.length>1?`<button class="ptopic" data-playall="${k}|${tk}">${icon(I.play,13)}Play all</button>`:''}</div><div class="lrow">${g.map(card).join('')}</div></div>`}).join(''):`<div class="empty" style="padding:20px">${LANG[k].label} videos will show up here.</div>`}</section>`}).join(''):'';
+      return `<div class="tgroup"><div style="display:flex;align-items:center"><button class="thead" data-langtopic="${k}|${tk}" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:8px"><span class="dot" style="background:${T?T.c:'#888'}"></span>${k==='en'?'':`<span class="tn">${T?T[k]:'Other'}</span>`}<span>${T?T.en:'Other'}</span><small>${g.length}</small></button>${g.length>1?`<button class="ptopic" data-playall="${k}|${tk}">${icon(I.play,13)}Play all</button>`:''}</div><div class="lrow">${g.map(card).join('')}</div></div>`}).join(''):`<div class="empty" style="padding:20px">${LANG[k].label} videos will show up here.</div>`}</section>`}).join(''):'';
   const WN='v9';
   $('#whatsnew').innerHTML=home&&store.get('wn','')!==WN?`<div style="border:1px solid var(--accent);background:var(--accent-soft);border-radius:18px;padding:16px;display:grid;gap:10px">
     <div style="display:flex;align-items:center;gap:8px"><b style="font-size:17px">New in PDIV Studio</b><button class="iconbtn" data-wnx style="margin-left:auto;width:34px;height:34px" aria-label="Dismiss">${icon(I.close,16)}</button></div>
@@ -373,7 +381,8 @@ function render(){
   $('#hero').innerHTML=f&&!query?`<div class="eyebrow">${sort==='new'?'Latest':'Top pick'}</div><button class="feature" data-open="${esc(f.id)}"><div class="media"><img src="${esc(f.poster)}" alt=""><span class="play">${icon(I.play)}</span></div>
     <div class="info"><span class="tag ${esc(f.kind)}">${esc(f.topic&&TOPIC[f.topic]?TOPIC[f.topic].en:(KLABEL[f.kind]||f.kind))}</span><h2>${esc(f.title)}</h2><p style="margin:0;color:var(--muted)">${esc(f.subtitle||'')}</p>
     <div class="meta"><span>${esc(fmtDate(f.date))}</span>${f.duration?`<span>${esc(f.duration)}</span>`:''}${f.ratio?`<span>${esc(f.ratio)}</span>`:''}</div></div></button>`:'';
-  $('#gridlabel').textContent=(lang!=='all'?LANG[lang].label+' · ':'')+(topic!=='all'?tlabel(topic,'en')+' · ':'')+({all:'All work',motion:'Motion graphics',kj:'KJ Trading',fav:'Saved'}[tab]||'All work');
+  $('#gridsec').hidden=!!ltab;
+  $('#gridlabel').textContent=(lang!=='all'?LANG[lang].label+' · ':'')+(topic!=='all'?tlabel(topic,'en')+' · ':'')+({all:'All work',motion:'Motion graphics',kj:'KJ Trading',fav:'Saved'}[tab]||(LANG[tab]?LANG[tab].label:'All work'));
   $('#grid').innerHTML=l.length?l.map(card).join(''):`<div class="empty">${STATE==='loading'?'Loading your library…':STATE==='error'?'Could not load your library. Check your connection, then tap refresh.':tab==='fav'?'Tap the heart on any piece to save it here.':ITEMS.length?'Nothing matches.':'New work will show up here.'}</div>`;
 }
 document.addEventListener('click',e=>{
