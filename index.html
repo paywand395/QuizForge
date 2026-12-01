@@ -201,7 +201,7 @@ a.btn{color:inherit;text-decoration:none}
   <div class="shell">
     <aside class="rail"><div class="eyebrow">Library</div><div class="controls" id="railseg"></div><div class="eyebrow">Language</div><div class="controls" id="raillang"></div><div class="eyebrow">Topic</div><div class="controls" id="railtopic"></div><div class="eyebrow">Format</div><div class="controls" id="railfmt"></div></aside>
     <main style="display:grid;gap:20px;min-width:0">
-      <section class="stats" id="stats"></section>
+      <section id="whatsnew"></section><section class="stats" id="stats"></section>
       <section id="hero" style="display:grid;gap:12px"></section>
       <section id="cw" class="lsec cw"></section><div id="langsecs" style="display:grid;gap:22px"></div>
       <div class="controls" id="mainctl"></div>
@@ -318,6 +318,15 @@ function render(){
     return `<section class="lsec lang-${k}"><div class="lhead"><h2><span class="native">${LANG[k].native}</span>${LANG[k].label}<small>${its.length} ${its.length===1?'piece':'pieces'}</small></h2>${its.length?`<button data-lang="${k}">See all</button>`:''}</div>
     ${its.length?TORDER.concat(['_']).map(tk=>{const g=its.filter(i=>(i.topic||'_')===tk);if(!g.length)return '';const T=TOPIC[tk];
       return `<div class="tgroup"><div style="display:flex;align-items:center"><button class="thead" data-langtopic="${k}|${tk}" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:8px"><span class="dot" style="background:${T?T.c:'#888'}"></span><span class="tn">${T?T[k]:'Other'}</span><span>${T?T.en:''}</span><small>${g.length}</small></button>${g.length>1?`<button class="ptopic" data-playall="${k}|${tk}">${icon(I.play,13)}Play all</button>`:''}</div><div class="lrow">${g.map(card).join('')}</div></div>`}).join(''):`<div class="empty" style="padding:20px">${LANG[k].label} videos will show up here.</div>`}</section>`}).join(''):'';
+  const WN='v9';
+  $('#whatsnew').innerHTML=home&&store.get('wn','')!==WN?`<div style="border:1px solid var(--accent);background:var(--accent-soft);border-radius:18px;padding:16px;display:grid;gap:10px">
+    <div style="display:flex;align-items:center;gap:8px"><b style="font-size:17px">New in PDIV Studio</b><button class="iconbtn" data-wnx style="margin-left:auto;width:34px;height:34px" aria-label="Dismiss">${icon(I.close,16)}</button></div>
+    <div style="display:grid;gap:6px;font-size:14px">
+      <div>${icon(I2.send,15)} <b>Send</b> on any video: WhatsApp, Telegram, Viber or QR, with the right KJ Support number</div>
+      <div>${icon(I.play,15)} <b>Play all</b> on every topic row (Withdraw, Unarchive…)</div>
+      <div>${icon(I2.auto,15)} <b>Light / dark</b> button at the top, next to refresh</div>
+      <div>${icon(I.loop,15)} <b>Continue watching</b> row and <b>Most watched</b> sort</div></div>
+    <button class="btn primary" data-wntry style="justify-self:start">${icon(I2.send,16)}Try Send now</button></div>`:'';
   const cwi=home?ITEMS.filter(i=>pos[i.id]):[];
   $('#cw').innerHTML=cwi.length?`<div class="lhead"><h2>Continue watching<small>${cwi.length}</small></h2></div><div class="lrow">${cwi.map(card).join('')}</div>`:'';
   $('#cw').hidden=!cwi.length;
@@ -333,6 +342,8 @@ function render(){
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;store.set('tab',tab);render();window.scrollTo({top:0});return}
+  if(e.target.closest('[data-wnx]')){store.set('wn','v9');render();return}
+  if(e.target.closest('[data-wntry]')){store.set('wn','v9');const f=ITEMS.find(i=>i.lang==='ku'&&i.kind==='kj')||ITEMS[0];render();if(f){location.hash=f.id;setTimeout(()=>{const b=document.getElementById('vsend');if(b)b.click()},500)}return}
   const pa=e.target.closest('[data-playall]');if(pa){const [l,t]=pa.dataset.playall.split('|');lang=l;topic=t==='_'?'all':t;tab='all';store.set('lang',lang);render();const f=list()[0];if(f){toast('Playing all · '+(TOPIC[t]?TOPIC[t].en:''));location.hash=f.id}return}
   const tpb=e.target.closest('[data-topic]');if(tpb){topic=tpb.dataset.topic;render();return}
   const ltb=e.target.closest('[data-langtopic]');if(ltb){const [l,t]=ltb.dataset.langtopic.split('|');lang=l;topic=t==='_'?'all':t;store.set('lang',lang);render();$('#gridlabel').scrollIntoView({behavior:'smooth',block:'start'});return}
