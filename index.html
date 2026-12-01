@@ -176,6 +176,15 @@ a.btn{color:inherit;text-decoration:none}
 }
 @media (min-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:768px){.lrow{grid-auto-columns:minmax(200px,23%)}}
+#sendsheet{position:fixed;inset:0;z-index:46;background:rgba(3,5,10,.55);display:grid;align-items:end;justify-items:center;padding:0 10px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.sendbox{width:min(520px,100%);max-height:88vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.sendbox textarea{width:100%;min-height:112px;box-sizing:border-box;border-radius:14px;border:1px solid var(--line);background:var(--raised);color:var(--fg);padding:12px;font:15px/1.6 "PD Kufi",var(--body);resize:vertical}
+.sendgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sendgrid a,.sendgrid button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:6px;padding:10px 4px;border-radius:14px;background:var(--raised);font-size:12.5px;font-weight:600;text-align:center}
+.sendgrid .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff}
+#qrbox{display:grid;justify-items:center;gap:6px}#qrbox canvas,#qrbox img{background:#fff;padding:10px;border-radius:12px;width:200px;height:200px}
+.cw .card .prog{height:4px}
+.ptopic{all:unset;cursor:pointer;margin-left:auto;font-size:12.5px;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:4px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -185,8 +194,8 @@ a.btn{color:inherit;text-decoration:none}
     <img class="mark" src="icons/logo-96.png" alt="" aria-hidden="true">
     <div class="brand">PDIV Studio<small>Motion · KJ Trading</small></div>
     <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search work" aria-label="Search work" autocomplete="off"></label>
-    <button class="iconbtn" id="rf" aria-label="Refresh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      <input id="q" type="search" placeholder="Search" aria-label="Search work" autocomplete="off"></label>
+    <button class="iconbtn" id="themebtn" aria-label="Theme"></button><button class="iconbtn" id="rf" aria-label="Refresh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
   </header>
   <div class="ptr" id="ptr">Pull to refresh</div>
   <div class="shell">
@@ -194,7 +203,7 @@ a.btn{color:inherit;text-decoration:none}
     <main style="display:grid;gap:20px;min-width:0">
       <section class="stats" id="stats"></section>
       <section id="hero" style="display:grid;gap:12px"></section>
-      <div id="langsecs" style="display:grid;gap:22px"></div>
+      <section id="cw" class="lsec cw"></section><div id="langsecs" style="display:grid;gap:22px"></div>
       <div class="controls" id="mainctl"></div>
       <section style="display:grid;gap:12px">
         <div style="display:flex;justify-content:space-between;align-items:center"><div class="eyebrow" id="gridlabel">All work</div><button class="chip" id="sortbtn" style="padding:6px 12px;font-size:12.5px"></button></div>
@@ -223,6 +232,11 @@ const I={grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',play:'M8 5l11
   close:'M6 6l12 12M18 6L6 18',prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',mute:'M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6',sound:'M4 9h4l5-4v14l-5-4H4zM17 8a5 5 0 0 1 0 8M19.5 5.5a9 9 0 0 1 0 13',
   info:'M12 8h.01M11 12h1v5h1M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',loop:'M17 2l3 3-3 3M3 11V9a4 4 0 0 1 4-4h13M7 22l-3-3 3-3M21 13v2a4 4 0 0 1-4 4H4',pip:'M3 5h18v14H3zM12 12h7v5h-7z',full:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'};
 const KLABEL={motion:'Motion graphic',kj:'KJ Trading'};
+const APP='https://raw.githack.com/paywand395/QuizForge/pdiv-studio/index.html';
+const SUPPORT={ku:'0750 949 6464',ar:'0770 949 6464'};   // KJ Support: Kurdish line and Arabic line, never mixed
+const I2={wa:'M4 20l1.3-4A8 8 0 1 1 8 18.7zM9 9c0 3 3 6 6 6l1.5-1.5-2-1-1 1c-1 0-2.5-1.5-2.5-2.5l1-1-1-2z',tg:'M21 4L3 11l6 2 2 6 3-4 5 4z',vb:'M12 3c5 0 8 2 8 7s-3 7-8 7l-4 3v-3c-3-1-4-3-4-7 0-5 3-7 8-7z',copy:'M9 9h11v11H9zM5 15V4h11',qr:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2',send:'M4 12l16-8-6 16-3-7z',sun:'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z',moon:'M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z',auto:'M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18'};
+let plays=store.get('plays',{}),theme=store.get('theme','auto');
+const native=t=>String(t||'').split(' · ')[0];
 const TOPIC={open:{en:'Open account',ku:'کردنەوەی ئەکاونت',ar:'فتح حساب',c:'#4f8cff'},deposit:{en:'Deposit',ku:'پارە دانان',ar:'الإيداع',c:'#2fbf71'},
   withdraw:{en:'Withdraw',ku:'ڕاکێشانی پارە',ar:'السحب',c:'#f5a524'},unarchive:{en:'Unarchive',ku:'لابردنی ئەرشیف',ar:'إلغاء الأرشفة',c:'#a78bfa'},
   settings:{en:'Account settings',ku:'ڕێکخستنی ئەکاونت',ar:'إعدادات الحساب',c:'#22c3e6'},telegram:{en:'Telegram',ku:'تێلێگرام',ar:'تيليجرام',c:'#2aabee'},
@@ -230,7 +244,7 @@ const TOPIC={open:{en:'Open account',ku:'کردنەوەی ئەکاونت',ar:'ف
 const TORDER=['open','deposit','withdraw','unarchive','settings','telegram','support','learn','promo'];
 const tlabel=(k,l)=>TOPIC[k]?(l&&TOPIC[k][l]&&l!=='en'?TOPIC[k][l]:TOPIC[k].en):'';
 const TABS=[{id:'all',label:'All',ic:I.grid},{id:'motion',label:'Motion',ic:I.play},{id:'kj',label:'KJ',ic:I.kj},{id:'reels',label:'Reels',ic:I.reels},{id:'fav',label:'Saved',ic:I.heart}];
-const SORTS=[['new','Newest'],['old','Oldest'],['long','Longest'],['short','Shortest']];
+const SORTS=[['new','Newest'],['popular','Most watched'],['old','Oldest'],['long','Longest'],['short','Shortest']];
 let ITEMS=[],STATE='loading',tab=store.get('tab','all'),fmt='all',topic='all',lang=store.get('lang','all'),sort=store.get('sort','new'),query='';
 const LANG={en:{label:'English',native:'English',short:'EN'},ku:{label:'Kurdish',native:'کوردی',short:'KU'},ar:{label:'Arabic',native:'العربية',short:'AR'}};
 const lpill=i=>LANG[i.lang]?`<span class="lpill ${i.lang}">${LANG[i.lang].native}</span>`:'';
@@ -241,6 +255,10 @@ const abs=u=>!u?'':/^https:\/\//.test(u)?u:MEDIA+u.replace(/^\/+/,'');
 const isNew=i=>!firstRun&&!seen.has(i.id);
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2200)}
 window.pdToast=toast;
+function applyTheme(){if(theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',theme);
+  const b=$('#themebtn');if(b){b.innerHTML=icon(theme==='light'?I2.sun:theme==='dark'?I2.moon:I2.auto,18);b.title='Theme: '+theme}}
+applyTheme();
+document.getElementById('themebtn').onclick=()=>{theme={auto:'light',light:'dark',dark:'auto'}[theme];store.set('theme',theme);applyTheme();toast('Theme: '+({auto:'Automatic',light:'Light',dark:'Dark'}[theme]))};
 
 /* ---------- data ---------- */
 function setItems(json,stale){
@@ -265,7 +283,7 @@ function list(){
   const q=query.trim().toLowerCase();
   let l=ITEMS.filter(i=>(tab==='all'||tab==='reels'||(tab==='fav'?favs.has(i.id):i.kind===tab))&&(fmt==='all'||(fmt==='v'?(i.ratio||'').startsWith('9'):(i.ratio||'').startsWith('16')))
     &&(lang==='all'||i.lang===lang)&&(topic==='all'||i.topic===topic)&&(!q||[i.title,i.subtitle,(i.tags||[]).join(' '),TOPIC[i.topic]?Object.values(TOPIC[i.topic]).join(' '):'',LANG[i.lang]?LANG[i.lang].label+' '+LANG[i.lang].native:''].join(' ').toLowerCase().includes(q)));
-  const by={new:(a,b)=>(b.date||'').localeCompare(a.date||''),old:(a,b)=>(a.date||'').localeCompare(b.date||''),long:(a,b)=>secs(b.duration)-secs(a.duration),short:(a,b)=>secs(a.duration)-secs(b.duration)}[sort];
+  const by={new:(a,b)=>(b.date||'').localeCompare(a.date||''),old:(a,b)=>(a.date||'').localeCompare(b.date||''),long:(a,b)=>secs(b.duration)-secs(a.duration),popular:(a,b)=>(plays[b.id]||0)-(plays[a.id]||0)||(b.date||'').localeCompare(a.date||''),short:(a,b)=>secs(a.duration)-secs(b.duration)}[sort];
   return l.slice().sort(by);
 }
 const cnt=k=>k==='all'?ITEMS.length:k==='fav'?ITEMS.filter(i=>favs.has(i.id)).length:ITEMS.filter(i=>i.kind===k).length;
@@ -299,19 +317,23 @@ function render(){
   $('#langsecs').innerHTML=home?['ku','ar'].map(k=>{const its=ITEMS.filter(i=>i.lang===k).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
     return `<section class="lsec lang-${k}"><div class="lhead"><h2><span class="native">${LANG[k].native}</span>${LANG[k].label}<small>${its.length} ${its.length===1?'piece':'pieces'}</small></h2>${its.length?`<button data-lang="${k}">See all</button>`:''}</div>
     ${its.length?TORDER.concat(['_']).map(tk=>{const g=its.filter(i=>(i.topic||'_')===tk);if(!g.length)return '';const T=TOPIC[tk];
-      return `<div class="tgroup"><button class="thead" data-langtopic="${k}|${tk}" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:8px"><span class="dot" style="background:${T?T.c:'#888'}"></span><span class="tn">${T?T[k]:'Other'}</span><span>${T?T.en:''}</span><small>${g.length}</small></button><div class="lrow">${g.map(card).join('')}</div></div>`}).join(''):`<div class="empty" style="padding:20px">${LANG[k].label} videos will show up here.</div>`}</section>`}).join(''):'';
+      return `<div class="tgroup"><div style="display:flex;align-items:center"><button class="thead" data-langtopic="${k}|${tk}" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:8px"><span class="dot" style="background:${T?T.c:'#888'}"></span><span class="tn">${T?T[k]:'Other'}</span><span>${T?T.en:''}</span><small>${g.length}</small></button>${g.length>1?`<button class="ptopic" data-playall="${k}|${tk}">${icon(I.play,13)}Play all</button>`:''}</div><div class="lrow">${g.map(card).join('')}</div></div>`}).join(''):`<div class="empty" style="padding:20px">${LANG[k].label} videos will show up here.</div>`}</section>`}).join(''):'';
+  const cwi=home?ITEMS.filter(i=>pos[i.id]):[];
+  $('#cw').innerHTML=cwi.length?`<div class="lhead"><h2>Continue watching<small>${cwi.length}</small></h2></div><div class="lrow">${cwi.map(card).join('')}</div>`:'';
+  $('#cw').hidden=!cwi.length;
   $('#sortbtn').innerHTML=`${icon('M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4',14)}${SORTS.find(s=>s[0]===sort)[1]}`;
   const total=ITEMS.reduce((a,i)=>a+secs(i.duration),0);
   $('#stats').innerHTML=ITEMS.length?`<div class="stat"><b>${ITEMS.length}</b><span>pieces</span></div><div class="stat"><b>${Math.floor(total/60)}:${String(total%60).padStart(2,'0')}</b><span>total runtime</span></div><div class="stat"><b>${favs.size}</b><span>saved</span></div>`:'';
   const l=list(),f=l[0];
   $('#hero').innerHTML=f&&!query?`<div class="eyebrow">${sort==='new'?'Latest':'Top pick'}</div><button class="feature" data-open="${esc(f.id)}"><div class="media"><img src="${esc(f.poster)}" alt=""><span class="play">${icon(I.play)}</span></div>
-    <div class="info"><span class="tag ${esc(f.kind)}">${esc(KLABEL[f.kind]||f.kind)}</span><h2>${esc(f.title)}</h2><p style="margin:0;color:var(--muted)">${esc(f.subtitle||'')}</p>
+    <div class="info"><span class="tag ${esc(f.kind)}">${esc(f.topic&&TOPIC[f.topic]?TOPIC[f.topic].en:(KLABEL[f.kind]||f.kind))}</span><h2>${esc(f.title)}</h2><p style="margin:0;color:var(--muted)">${esc(f.subtitle||'')}</p>
     <div class="meta"><span>${esc(fmtDate(f.date))}</span>${f.duration?`<span>${esc(f.duration)}</span>`:''}${f.ratio?`<span>${esc(f.ratio)}</span>`:''}</div></div></button>`:'';
   $('#gridlabel').textContent=(lang!=='all'?LANG[lang].label+' · ':'')+(topic!=='all'?tlabel(topic,'en')+' · ':'')+({all:'All work',motion:'Motion graphics',kj:'KJ Trading',fav:'Saved'}[tab]||'All work');
   $('#grid').innerHTML=l.length?l.map(card).join(''):`<div class="empty">${STATE==='loading'?'Loading your library…':STATE==='error'?'Could not load your library. Check your connection, then tap refresh.':tab==='fav'?'Tap the heart on any piece to save it here.':ITEMS.length?'Nothing matches.':'New work will show up here.'}</div>`;
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;store.set('tab',tab);render();window.scrollTo({top:0});return}
+  const pa=e.target.closest('[data-playall]');if(pa){const [l,t]=pa.dataset.playall.split('|');lang=l;topic=t==='_'?'all':t;tab='all';store.set('lang',lang);render();const f=list()[0];if(f){toast('Playing all · '+(TOPIC[t]?TOPIC[t].en:''));location.hash=f.id}return}
   const tpb=e.target.closest('[data-topic]');if(tpb){topic=tpb.dataset.topic;render();return}
   const ltb=e.target.closest('[data-langtopic]');if(ltb){const [l,t]=ltb.dataset.langtopic.split('|');lang=l;topic=t==='_'?'all':t;store.set('lang',lang);render();$('#gridlabel').scrollIntoView({behavior:'smooth',block:'start'});return}
   const fm=e.target.closest('[data-fmt]');if(fm){fmt=fm.dataset.fmt;render();return}
@@ -338,6 +360,33 @@ function share(i){
   if(NATIVE&&NATIVE.share){NATIVE.share(i.title,url);return}
   if(navigator.share){navigator.share({title:i.title,text:i.title+' · PDIV Studio',url}).catch(()=>{});return}
   try{navigator.clipboard.writeText(url).then(()=>toast('Link copied'),()=>toast(url))}catch(e){toast(url)}
+}
+/* ---------- send to a customer (WhatsApp / Telegram / Viber / copy / QR) ---------- */
+function msgFor(i){const url=APP+'#'+i.id,t=native(i.title);
+  if(i.lang==='ku')return `سڵاو 👋\nئەم ڤیدیۆیە هەنگاو بە هەنگاو پیشانت دەدات: ${t}\n${url}\n\nبۆ هەر پرسیارێک پەیوەندی بە پشتگیری KJ بکە: ${SUPPORT.ku}`;
+  if(i.lang==='ar')return `مرحباً 👋\nهذا الفيديو يشرح لك خطوة بخطوة: ${t}\n${url}\n\nلأي استفسار تواصل مع دعم KJ: ${SUPPORT.ar}`;
+  return `Hi 👋\nThis video walks you through it step by step: ${t}\n${url}`}
+let qrLib=null;function loadQR(){return qrLib||(qrLib=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)}))}
+function sendSheet(i){
+  let el=document.getElementById('sendsheet');if(!el){el=document.createElement('div');el.id='sendsheet';document.body.appendChild(el)}
+  const url=APP+'#'+i.id,rtl=i.lang==='ku'||i.lang==='ar';
+  el.innerHTML=`<div class="sendbox" role="dialog" aria-label="Send to a customer">
+    <div style="display:flex;align-items:center;gap:10px"><b style="font-size:17px">Send to a customer</b>${lpill(i)}<button class="iconbtn" id="sx" style="margin-left:auto" aria-label="Close">${icon(I.close,18)}</button></div>
+    <textarea id="smsg" dir="${rtl?'rtl':'ltr'}">${esc(msgFor(i))}</textarea>
+    <div class="sendgrid">
+      <a id="swa" target="_blank" rel="noopener"><span class="ic" style="background:#25d366">${icon(I2.wa,20)}</span>WhatsApp</a>
+      <a id="stg" target="_blank" rel="noopener"><span class="ic" style="background:#2aabee">${icon(I2.tg,20)}</span>Telegram</a>
+      <a id="svb"><span class="ic" style="background:#7360f2">${icon(I2.vb,20)}</span>Viber</a>
+      <button id="scp"><span class="ic" style="background:var(--accent)">${icon(I2.copy,20)}</span>Copy</button></div>
+    <button class="btn" id="sqr">${icon(I2.qr,16)}Show QR code</button><div id="qrbox" hidden></div>
+    ${i.lang&&SUPPORT[i.lang]?`<small style="color:var(--muted)">Includes the ${LANG[i.lang].label} KJ Support number, ${SUPPORT[i.lang]}.</small>`:''}</div>`;
+  el.hidden=false;
+  const upd=()=>{const m=$('#smsg').value;$('#swa').href='https://wa.me/?text='+encodeURIComponent(m);$('#stg').href='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(m.replace(url,'').trim());$('#svb').href='viber://forward?text='+encodeURIComponent(m)};
+  upd();$('#smsg').oninput=upd;
+  $('#scp').onclick=()=>{const m=$('#smsg').value;try{navigator.clipboard.writeText(m).then(()=>toast('Message copied'),()=>{$('#smsg').select();document.execCommand('copy');toast('Message copied')})}catch(e){$('#smsg').select();document.execCommand('copy');toast('Message copied')}};
+  $('#sqr').onclick=()=>{const b=$('#qrbox');if(!b.hidden){b.hidden=true;return}b.hidden=false;b.innerHTML='<small style="color:var(--muted)">Loading…</small>';
+    loadQR().then(()=>{b.innerHTML='';new QRCode(b,{text:url,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});b.insertAdjacentHTML('beforeend','<small style="color:var(--muted)">Scan to open this video</small>')}).catch(()=>{b.innerHTML='<small>Could not load the QR code. Check your connection.</small>'})};
+  $('#sx').onclick=()=>el.hidden=true;el.onclick=e=>{if(e.target===el)el.hidden=true};
 }
 /* ---------- downloads: progress sheet; the final save happens on a fresh tap (iOS needs that) ---------- */
 const blobs={};
@@ -380,27 +429,29 @@ let curList=[],rate=1,loop=false;
 function openItem(id){
   const v=$('#viewer'),i=ITEMS.find(x=>x.id===id);
   if(!i){v.querySelectorAll('video').forEach(x=>{savePos(x.dataset.id,x.currentTime,x.duration);x.pause()});v.hidden=true;v.innerHTML='';document.body.style.overflow='';return}
-  markSeen(i.id); curList=list(); if(!curList.find(x=>x.id===i.id))curList=ITEMS.slice();
+  markSeen(i.id); plays[i.id]=(plays[i.id]||0)+1;store.set('plays',plays); curList=list(); if(!curList.find(x=>x.id===i.id))curList=ITEMS.slice();
   const k=curList.findIndex(x=>x.id===i.id),prev=curList[k-1],next=curList[k+1];
-  const ups=curList.filter(x=>x.id!==i.id).slice(0,3);
+  const rel=ITEMS.filter(x=>x.id!==i.id&&x.topic&&x.topic===i.topic&&x.lang===i.lang);
+  const ups=(rel.length?rel:curList.filter(x=>x.id!==i.id)).slice(0,4);
   v.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(i.title)}">
     <div class="stage ${(i.ratio||'').startsWith('16')?'wide':''}" id="stage">
       <button class="sbtn s-close" data-x aria-label="Close">${icon(I.close)}</button>
       ${prev?`<button class="sbtn s-prev" data-go="${esc(prev.id)}" aria-label="Previous">${icon(I.prev)}</button>`:''}
       ${next?`<button class="sbtn s-next" data-go="${esc(next.id)}" aria-label="Next">${icon(I.next)}</button>`:''}
       <video id="vid" data-id="${esc(i.id)}" src="${esc(i.src)}" poster="${esc(i.poster)}" controls playsinline autoplay preload="metadata"></video></div>
-    <div class="details"><span class="tag ${esc(i.kind)}">${esc(KLABEL[i.kind]||i.kind)}</span><h2>${esc(i.title)}</h2>
+    <div class="details"><span class="tag ${esc(i.kind)}">${esc(i.topic&&TOPIC[i.topic]?(TOPIC[i.topic].en+(i.lang&&TOPIC[i.topic][i.lang]?" · "+TOPIC[i.topic][i.lang]:"")):(KLABEL[i.kind]||i.kind))}</span><h2>${esc(i.title)}</h2>
       ${i.subtitle?`<p>${esc(i.subtitle)}</p>`:''}
       <div class="meta">${LANG[i.lang]?`<span>${LANG[i.lang].label}</span>`:''}<span>${esc(fmtDate(i.date))}</span>${i.duration?`<span>${esc(i.duration)}</span>`:''}${i.ratio?`<span>${esc(i.ratio)}</span>`:''}${i.res?`<span>${esc(i.res)}</span>`:''}</div>
       <div class="actions">
         <button class="btn ${favs.has(i.id)?'on':''}" id="vfav">${icon(I.heart,16)}${favs.has(i.id)?'Saved':'Save'}</button>
+        <button class="btn" id="vsend">${icon(I2.send,16)}Send</button>
         <button class="btn" id="vshare">${icon(I.share,16)}Share</button>
         <button class="btn primary" id="vdl">${icon(I.save,16)}${NATIVE?'Download':'Save to Photos'}</button>
       </div>
       <div class="speed">Speed ${[.5,1,1.5,2].map(r=>`<button data-rate="${r}" aria-pressed="${r===rate}">${r}×</button>`).join('')}
         <button id="vloop" aria-pressed="${loop}" title="Loop">${icon(I.loop,14)}</button>
         ${document.pictureInPictureEnabled||('webkitSupportsPresentationMode' in HTMLVideoElement.prototype)?`<button id="vpip" title="Picture in picture">${icon(I.pip,14)}</button>`:''}</div>
-      ${ups.length?`<div class="eyebrow">Up next</div><div class="upnext">${ups.map(u=>`<button class="row" data-go="${esc(u.id)}"><img src="${esc(u.poster)}" alt=""><span><b>${esc(u.title)}</b><small>${esc(u.duration||'')} · ${esc(KLABEL[u.kind]||'')}</small></span></button>`).join('')}</div>`:''}
+      ${ups.length?`<div class="eyebrow">${rel.length?"More in this topic":"Up next"}</div><div class="upnext">${ups.map(u=>`<button class="row" data-go="${esc(u.id)}"><img src="${esc(u.poster)}" alt=""><span><b>${esc(u.title)}</b><small>${esc(u.duration||'')} · ${esc(KLABEL[u.kind]||'')}</small></span></button>`).join('')}</div>`:''}
     </div></div>`;
   v.hidden=false;document.body.style.overflow='hidden';
   const vid=$('#vid');vid.playbackRate=rate;vid.loop=loop;
@@ -408,7 +459,7 @@ function openItem(id){
   vid.addEventListener('timeupdate',()=>{if((vid._t=(vid._t||0)+1)%8===0)savePos(i.id,vid.currentTime,vid.duration)});
   vid.addEventListener('ended',()=>{delete pos[i.id];store.set('pos',pos);if(!loop&&next){toast('Up next: '+next.title);setTimeout(()=>{if(location.hash==='#'+i.id)location.hash=next.id},1400)}});
   $('#vfav').onclick=()=>{const on=toggleFav(i.id);$('#vfav').classList.toggle('on',on);$('#vfav').innerHTML=icon(I.heart,16)+(on?'Saved':'Save');toast(on?'Saved':'Removed from saved')};
-  $('#vshare').onclick=()=>share(i);$('#vdl').onclick=()=>save(i);
+  $('#vshare').onclick=()=>share(i);$('#vdl').onclick=()=>save(i);$('#vsend').onclick=()=>sendSheet(i);
   v.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{rate=+b.dataset.rate;vid.playbackRate=rate;v.querySelectorAll('[data-rate]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.rate===rate))});
   $('#vloop').onclick=()=>{loop=!loop;vid.loop=loop;$('#vloop').setAttribute('aria-pressed',loop);toast(loop?'Loop on':'Loop off')};
   const pip=$('#vpip');if(pip)pip.onclick=()=>{try{if(vid.webkitSetPresentationMode)vid.webkitSetPresentationMode('picture-in-picture');else vid.requestPictureInPicture()}catch(e){toast('Picture in picture not available')}};
@@ -421,7 +472,7 @@ function openItem(id){
   render();
 }
 function close(){history.replaceState(null,'',location.pathname+location.search);openItem(null);render()}
-document.addEventListener('keydown',e=>{if($('#viewer').hidden)return;if(e.key==='Escape')close();const g=e.key==='ArrowRight'?'.s-next':e.key==='ArrowLeft'?'.s-prev':null;if(g&&$(g))$(g).click()});
+document.addEventListener('keydown',e=>{if($('#viewer').hidden||/TEXTAREA|INPUT/.test((e.target||{}).tagName||''))return;if(e.key==='Escape')close();const vd=$('#vid');if(vd){if(e.key===' '||e.key==='k'){e.preventDefault();vd.paused?vd.play():vd.pause()}else if(e.key==='m'){vd.muted=!vd.muted;toast(vd.muted?'Muted':'Sound on')}else if(e.key==='f'){(vd.requestFullscreen||vd.webkitEnterFullscreen||(()=>{})).call(vd)}else if(e.key==='j')vd.currentTime-=5;else if(e.key==='l')vd.currentTime+=5}const g=e.key==='ArrowRight'?'.s-next':e.key==='ArrowLeft'?'.s-prev':null;if(g&&$(g))$(g).click()});
 
 /* ---------- reels ---------- */
 let reelsBuilt='',muted=true,io=null;
@@ -438,6 +489,7 @@ function showReels(){
       <div class="cap"><span class="tag ${esc(i.kind)}" style="color:#fff">${esc(KLABEL[i.kind]||i.kind)}</span><h3>${esc(i.title)}</h3><p>${esc(i.subtitle||'')}</p></div>
       <div class="side">
         <button class="r-fav ${favs.has(i.id)?'on':''}"><span class="ic">${icon(I.heart,24)}</span>Save</button>
+        <button class="r-send"><span class="ic">${icon(I2.send,22)}</span>Send</button>
         <button class="r-share"><span class="ic">${icon(I.share,22)}</span>Share</button>
         <button class="r-dl"><span class="ic">${icon(I.save,22)}</span>Download</button>
         <button class="r-info"><span class="ic">${icon(I.info,22)}</span>Details</button></div>
@@ -449,6 +501,7 @@ function showReels(){
       sec.querySelector('.mute').onclick=()=>{muted=!muted;r.querySelectorAll('video').forEach(x=>x.muted=muted);r.querySelectorAll('.mute').forEach(b=>b.innerHTML=icon(muted?I.mute:I.sound))};
       sec.querySelector('.r-fav').onclick=e=>{const on=toggleFav(i.id);e.currentTarget.classList.toggle('on',on);toast(on?'Saved':'Removed from saved')};
       sec.querySelector('.r-share').onclick=()=>share(i);
+      sec.querySelector('.r-send').onclick=()=>sendSheet(i);
       sec.querySelector('.r-dl').onclick=()=>save(i);
       sec.querySelector('.r-info').onclick=()=>{tab='all';store.set('tab','all');location.hash=i.id};
     });
