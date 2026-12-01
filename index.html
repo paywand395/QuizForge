@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-skin="aurora">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -185,6 +185,42 @@ a.btn{color:inherit;text-decoration:none}
 #qrbox{display:grid;justify-items:center;gap:6px}#qrbox canvas,#qrbox img{background:#fff;padding:10px;border-radius:12px;width:200px;height:200px}
 .cw .card .prog{height:4px}
 .ptopic{all:unset;cursor:pointer;margin-left:auto;font-size:12.5px;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:4px}
+/* ===== Skin: Aurora (glass on moving northern-lights colour) ===== */
+html[data-skin="aurora"]{--bg:#05060c;--surface:rgba(255,255,255,.06);--raised:rgba(255,255,255,.08);--line:rgba(255,255,255,.12);--fg:#f4f6ff;--muted:#a3abc4;--accent:#7aa2ff;--accent-soft:#7aa2ff26;--kj:#8fb0ff;--motion:#ffc06b}
+html[data-skin="aurora"] body::after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;filter:blur(60px);opacity:.75;
+  background:radial-gradient(40% 30% at 20% 15%,#2b5cff 0,transparent 70%),radial-gradient(35% 28% at 85% 25%,#00c2b8 0,transparent 70%),radial-gradient(45% 35% at 60% 85%,#7c3aed 0,transparent 70%),radial-gradient(30% 25% at 10% 75%,#0ea5e9 0,transparent 70%);
+  animation:aur 18s ease-in-out infinite alternate}
+@keyframes aur{to{transform:translate3d(4%,-3%,0) rotate(8deg) scale(1.08)}}
+html[data-skin="aurora"] .top,html[data-skin="aurora"] body::before{background:transparent;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+html[data-skin="aurora"] .stat,html[data-skin="aurora"] .chip,html[data-skin="aurora"] .search,html[data-skin="aurora"] .iconbtn,html[data-skin="aurora"] .feature{backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+html[data-skin="aurora"] .feature{display:block;border-radius:28px}
+html[data-skin="aurora"] .feature .media{aspect-ratio:4/5}
+html[data-skin="aurora"] .feature .info{position:absolute;inset:auto 0 0;padding:90px 20px 20px;background:linear-gradient(transparent,rgba(5,6,12,.92));color:#fff}
+html[data-skin="aurora"] .feature .play{left:auto;right:18px;top:18px;bottom:auto;background:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(12px)}
+html[data-skin="aurora"] .thumb{border-radius:22px;border-color:rgba(255,255,255,.14);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+html[data-skin="aurora"] .chip[aria-pressed="true"]{background:linear-gradient(135deg,#4f7bff,#22c3e6);border-color:transparent;color:#fff;box-shadow:0 6px 24px #3d7bff66}
+html[data-skin="aurora"] .tabs{left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);border-radius:26px;border:1px solid rgba(255,255,255,.14);background:rgba(20,24,40,.55)}
+html[data-skin="aurora"] .stat b{background:linear-gradient(90deg,#fff,#9ec2ff);-webkit-background-clip:text;color:transparent}
+
+html[data-skin="aurora"] body{background:transparent}
+html[data-skin="aurora"] .feature .info{padding-top:140px;background:linear-gradient(transparent,rgba(5,6,12,.75) 40%,rgba(5,6,12,.96))}
+html[data-skin="aurora"] .top{background:rgba(6,8,18,.55)}
+html[data-skin="aurora"] .sheet,html[data-skin="aurora"] .sendbox,html[data-skin="aurora"] .dlbox{background:rgba(14,17,32,.9);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px)}
+html[data-skin="aurora"] .toast{backdrop-filter:blur(16px)}
+html[data-skin="aurora"] .btn.primary{background:linear-gradient(135deg,#3d6bff,#16b9d6);border-color:transparent;color:#fff;box-shadow:0 8px 24px #3d7bff55}
+/* Aurora, light */
+:root[data-theme="light"][data-skin="aurora"]{--bg:#eef2ff;--surface:rgba(255,255,255,.6);--raised:rgba(255,255,255,.72);--line:rgba(20,30,70,.12);--fg:#0c1230;--muted:#4f5a7a;--accent:#2a5bea;--accent-soft:#2a5bea1f;--kj:#2a5bea;--motion:#b46b00;color-scheme:light}
+:root[data-theme="light"][data-skin="aurora"] body::after{opacity:.38}
+:root[data-theme="light"][data-skin="aurora"] .top{background:rgba(238,242,255,.6)}
+:root[data-theme="light"][data-skin="aurora"] .tabs{background:rgba(255,255,255,.6);border-color:rgba(20,30,70,.12)}
+:root[data-theme="light"][data-skin="aurora"] .stat b{background:linear-gradient(90deg,#0c1230,#2a5bea);-webkit-background-clip:text;color:transparent}
+:root[data-theme="light"][data-skin="aurora"] .sheet,:root[data-theme="light"][data-skin="aurora"] .sendbox,:root[data-theme="light"][data-skin="aurora"] .dlbox{background:rgba(255,255,255,.92)}
+@media (prefers-color-scheme: light){:root:not([data-theme])[data-skin="aurora"]{--bg:#eef2ff;--surface:rgba(255,255,255,.6);--raised:rgba(255,255,255,.72);--line:rgba(20,30,70,.12);--fg:#0c1230;--muted:#4f5a7a;--accent:#2a5bea;--accent-soft:#2a5bea1f;--kj:#2a5bea;color-scheme:light}
+  :root:not([data-theme])[data-skin="aurora"] body::after{opacity:.38}
+  :root:not([data-theme])[data-skin="aurora"] .top{background:rgba(238,242,255,.6)}
+  :root:not([data-theme])[data-skin="aurora"] .tabs{background:rgba(255,255,255,.6)}
+  :root:not([data-theme])[data-skin="aurora"] .stat b{background:linear-gradient(90deg,#0c1230,#2a5bea);-webkit-background-clip:text;color:transparent}
+  :root:not([data-theme])[data-skin="aurora"] .sheet,:root:not([data-theme])[data-skin="aurora"] .sendbox,:root:not([data-theme])[data-skin="aurora"] .dlbox{background:rgba(255,255,255,.92)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
