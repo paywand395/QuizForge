@@ -3,6 +3,28 @@
   "updated": "2026-11-29",
   "items": [
     {
+      "id": "inside-you-3d",
+      "kind": "motion",
+      "type": "video",
+      "title": "Inside You · 3D",
+      "subtitle": "3D motion film: a heartbeat line, a dive into a blood vessel, a DNA helix on the drop, 37 trillion cells becoming a beating heart.",
+      "date": "2026-12-02",
+      "duration": "0:22",
+      "ratio": "9:16",
+      "res": "1080×1920 · 60 fps",
+      "src": "media/inside-you-3d-v1.mp4",
+      "poster": "posters/inside-you-3d-v1.jpg",
+      "filename": "inside-you-3d-v1.mp4",
+      "tags": [
+        "3d",
+        "motion",
+        "medical",
+        "pdiv"
+      ],
+      "lang": "en",
+      "topic": "learn"
+    },
+    {
       "id": "kj-pitch-want-in-ku-916",
       "kind": "motion",
       "type": "video",
