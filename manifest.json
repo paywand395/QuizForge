@@ -3,6 +3,28 @@
   "updated": "2026-11-29",
   "items": [
     {
+      "id": "kj-weltrade-ku",
+      "kind": "kj",
+      "type": "video",
+      "title": "KJ × Weltrade · هاوبەشی فەرمی",
+      "subtitle": "Weltrade official partner film: 20 years, accounts from $1, SyntX 24/7, platforms, support (Kurdish, vertical)",
+      "date": "2026-12-06",
+      "duration": "0:45",
+      "ratio": "9:16",
+      "res": "1080×1920 · 60 fps",
+      "src": "media/kj-weltrade-ku-v1.mp4",
+      "poster": "posters/kj-weltrade-ku-v1.jpg",
+      "filename": "kj-weltrade-ku-v1.mp4",
+      "tags": [
+        "kj",
+        "weltrade",
+        "partner",
+        "kurdish"
+      ],
+      "lang": "ku",
+      "topic": "promo"
+    },
+    {
       "id": "inside-you-3d",
       "kind": "motion",
       "type": "video",
