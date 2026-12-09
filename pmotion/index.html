@@ -247,13 +247,27 @@ $("team").addEventListener("click", e => {
 $("bossMic").onclick = () => { bossMuted = !bossMuted; $("k-Boss").classList.toggle("muted", bossMuted); $("bossMic").innerHTML = bossMuted ? micOff : micI; if (conv) try { conv.setMicMuted(bossMuted) } catch (_) {} };
 
 /* ---------- meeting ---------- */
+/* iPhone/iPad: load the SDK early, unlock audio inside the tap, and fall back to websocket if WebRTC fails */
+const sdkReady = import(SDK).then(m => (Conversation = m.Conversation)).catch(e => { console.warn(e); return null });
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const INAPP = /Instagram|FBAN|FBAV|Line\/|Snapchat|TikTok|musical_ly|Telegram|GSA\//i.test(navigator.userAgent);
+if (INAPP) setTimeout(() => sysLine("This looks like an in-app browser (Instagram, Telegram…). Meetings need the microphone: open this page in Safari or Chrome instead."), 300);
+let unlockCtx = null;
+function unlockAudio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = "play-and-record" } catch (_) {}
+  try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { unlockCtx = unlockCtx || new AC(); const b = unlockCtx.createBuffer(1, 1, 22050), src = unlockCtx.createBufferSource(); src.buffer = b; src.connect(unlockCtx.destination); src.start(0); unlockCtx.resume && unlockCtx.resume() } } catch (_) {}
+}
 $("go").onclick = async () => {
   if (conv) { $("go").disabled = true; try { await conv.endSession() } catch (_) {} return }
+  unlockAudio();
   $("go").disabled = true; setStatus("Connecting…");
+  let step = "microphone";
   try {
-    if (!Conversation) ({ Conversation } = await import(SDK));
-    await navigator.mediaDevices.getUserMedia({ audio: true });
-    conv = await Conversation.startSession({
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error("This browser can't use the microphone here. Open the page in Safari (iPhone) or Chrome."), { name: "NoMic" });
+    const probe = await navigator.mediaDevices.getUserMedia({ audio: true }); probe.getTracks().forEach(t => t.stop());
+    step = "loading"; if (!Conversation) await sdkReady; if (!Conversation) ({ Conversation } = await import(SDK));
+    step = "connecting";
+    const opts = {
       agentId: AGENT, connectionType: "webrtc",
       clientTools: { draw_on_board: p => teamDraw(p || {}) },
       onConnect: () => {
@@ -286,10 +300,16 @@ $("go").onclick = async () => {
         scan(full, "Team");
         if (/\bBRIEF\b/i.test(message) && /\bSCENES?\b/i.test(message)) saveBrief(plan);
       },
-    });
+    };
+    try { conv = await Conversation.startSession(opts) }
+    catch (e1) { sysLine("WebRTC didn't connect, trying the backup connection…"); opts.connectionType = "websocket"; conv = await Conversation.startSession(opts) }
   } catch (e) {
     conv = null; setStatus("Not started"); $("go").disabled = false;
-    toast(e && e.name === "NotAllowedError" ? "Allow the microphone, then tap Start meeting again." : "Couldn't connect: " + (e && e.message || e), 1);
+    const msg = e && e.name === "NotAllowedError" ? (IOS ? "Microphone blocked. iPhone: Settings → Safari → Microphone → Allow (or tap ᴀA in the address bar → Website Settings → Microphone)." : "Allow the microphone, then tap Start meeting again.")
+      : e && e.name === "NoMic" ? e.message
+      : step === "loading" ? "Couldn't load the meeting engine. Check your internet and reload the page."
+      : "Couldn't connect: " + (e && e.message || e);
+    toast(msg, 1); sysLine(msg);
   }
 };
 function setStatus(s, on) { $("status").textContent = s; $("status").classList.toggle("live", !!on); document.body.classList.toggle("live", !!on) }
