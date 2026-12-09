@@ -1,7 +1,30 @@
 {
  "version": 12,
- "updated": "2026-12-08",
+ "updated": "2026-12-09",
  "items": [
+  {
+   "id": "kj-every-step-counts",
+   "kind": "kj",
+   "type": "video",
+   "title": "Every Step Counts · هەموو هەنگاوێک گرنگە",
+   "subtitle": "Motivational typography: Kurdish, Arabic and English lines climb a staircase on the beat, ending on KJ blue (vertical)",
+   "date": "2026-12-09",
+   "duration": "0:20",
+   "ratio": "9:16",
+   "res": "1080×1920 · 30 fps",
+   "src": "media/kj-every-step-counts.mp4",
+   "poster": "posters/kj-every-step-counts.jpg",
+   "filename": "kj-every-step-counts.mp4",
+   "tags": [
+    "kj",
+    "motion",
+    "typography",
+    "kurdish",
+    "arabic"
+   ],
+   "lang": "ku",
+   "topic": "promo"
+  },
   {
    "id": "kj-weltrade-ku-v8",
    "kind": "kj",
