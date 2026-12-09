@@ -103,6 +103,9 @@ audio{width:100%}
 @media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}.panel{position:static;height:auto;min-height:0;max-height:none}.view{max-height:none}#vNotes .log{max-height:340px;overflow:auto}}
 @media(orientation:portrait) and (min-width:700px){.layout{grid-template-columns:minmax(0,1fr)}.panel{position:static;height:calc(100vh - 860px);min-height:420px}.av,#camBox{width:min(120px,50%)}}
 @media(max-width:560px){#timer{display:none}body.live #timer{display:inline}body.live #status{display:none}h1{font-size:23px}.logo{width:36px;height:36px;font-size:22px;border-radius:11px}header{gap:8px}.team{gap:8px}.card{padding:9px 6px 10px;border-radius:18px}.card .tag{display:none}.card .mic{width:32px;height:32px;top:6px;right:6px}.card .mic svg{width:15px;height:15px}.card p{display:none}.av,#camBox{width:62%;margin:12px 0 6px}.card h2{font-size:15px}.dk .lbl{display:none}.dk{padding:0 14px}#go{padding:12px 26px;font-size:18px}.hright .ghost{display:none}}
+#engBtns .b[aria-pressed=true]{background:var(--yel);color:#0a0d0a;border-color:transparent}#vSetup{padding-bottom:90px}
+input[type=password]{background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font:inherit;font-size:16px;width:100%}
+.set{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}.set h3{margin:0;font-size:15px}.set a{color:var(--yel)}.eng{background:rgba(255,210,63,.14);color:var(--yel);border:1px solid rgba(255,210,63,.45);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -111,7 +114,7 @@ audio{width:100%}
 <div class="app">
   <header>
     <span class="logo">P<i></i></span><h1>PMotion Team</h1>
-    <span class="pill" id="status">Not started</span>
+    <span class="pill" id="status">Not started</span><span class="eng" id="engPill" hidden>Free mode</span>
     <div class="hright"><button class="ghost" id="install" hidden>Install app</button><a class="ghost" id="apk" href="https://raw.githubusercontent.com/paywand395/QuizForge/pdiv-studio/pmotion/PMotion-Team.apk" hidden style="text-decoration:none">Android app</a><span class="pill" id="timer">00:00</span></div>
   </header>
   <div class="layout">
@@ -150,6 +153,22 @@ audio{width:100%}
         <label class="hint" for="balance">Your balance (credits)</label><input type="number" id="balance" min="0" inputmode="decimal" placeholder="e.g. 120">
         <div id="left" class="hint"></div>
         <button class="b g" id="sendCredits" disabled>Tell Gen the budget</button>
+      </section>
+      <section class="view" id="vSetup">
+        <div class="set"><h3>Meeting engine</h3>
+          <div class="btnrow" id="engBtns"><button class="b" data-e="auto">Auto</button><button class="b" data-e="free">Free (unlimited)</button><button class="b" data-e="eleven">ElevenLabs only</button></div>
+          <div class="hint" id="engHint"></div></div>
+        <div class="set"><h3>Free mode key (Gemini)</h3>
+          <div class="hint">Free from Google, no card: open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → Create API key → paste it here. It stays on this device only.</div>
+          <input type="password" id="gkey" placeholder="Paste your Gemini key" autocomplete="off" spellcheck="false">
+          <div class="btnrow"><button class="b g" id="gtest">Save &amp; test</button><button class="b" id="gforget">Forget key</button></div>
+          <div class="hint" id="gres"></div></div>
+        <div class="set"><h3>Send meetings to Claude</h3>
+          <div class="hint">After every meeting the notes and brief go to your private GitHub repo <b id="repoName"></b> (folder pmotion-meetings), where Claude reads them. Needs a GitHub fine-grained token with <b>Contents: Read and write</b> on that one repo only (github.com → Settings → Developer settings → Fine-grained tokens).</div>
+          <input type="password" id="ghtok" placeholder="Paste your GitHub token" autocomplete="off" spellcheck="false">
+          <div class="btnrow"><button class="b g" id="ghtest">Save &amp; test</button><button class="b" id="ghforget">Forget token</button></div>
+          <div class="hint" id="ghres"></div></div>
+        <div class="set"><h3>Saved meetings on this device</h3><div id="mlist" style="display:flex;flex-direction:column;gap:6px"></div></div>
       </section>
       <section class="view" id="vBrand">
         <div class="hint">The brand checker scans everything said and flags anything that may break a KJ or Weltrade rule. Brand decides if it's a real problem.</div>
@@ -204,7 +223,7 @@ $("team").innerHTML = TEAM.map(([n, r, nw]) => `<section class="card${nw ? " new
   + `<section class="card boss" id="k-Boss"><span class="tag">You</span><button class="mic" id="bossMic" aria-label="Mute your mic">${micI}</button>${avatar("Boss")}<div id="camBox"><video id="cam" playsinline muted autoplay></video></div><h2>Boss</h2><p>Your mic</p></section>`;
 
 /* ---------- tabs ---------- */
-const TABS = [["vNotes", "Notes"], ["vBrief", "Brief"], ["vBoard", "Board"], ["vFiles", "Files"], ["vMusic", "Music"], ["vCredits", "Credits"], ["vBrand", "Brand"]];
+const TABS = [["vNotes", "Notes"], ["vBrief", "Brief"], ["vBoard", "Board"], ["vFiles", "Files"], ["vMusic", "Music"], ["vCredits", "Credits"], ["vBrand", "Brand"], ["vSetup", "Setup"]];
 $("tabs").innerHTML = TABS.map(([v, l]) => `<button role="tab" data-v="${v}" id="t-${v}" aria-selected="false">${l}<span class="dot" hidden></span></button>`).join("");
 function showTab(v) { TABS.forEach(([x]) => { $(x).classList.toggle("on", x === v); $("t-" + x).setAttribute("aria-selected", x === v) }); if (v === "vBrand") badge(0); LS.set("tab", v); if (v === "vBoard") sizeBoard() }
 $("tabs").onclick = e => { const b = e.target.closest("button[data-v]"); if (b) showTab(b.dataset.v) };
@@ -213,7 +232,7 @@ function badge(n) { const d = $("t-vBrand").querySelector(".dot"); d.hidden = !n
 
 /* ---------- state ---------- */
 let Conversation = null, conv = null, t0 = 0, tick = null, mode = "listening", bossMuted = false, lastSpeakerAt = 0, plan = [], planStart = 0, filesUsed = 0, wakeLock = null;
-const muted = new Set();
+const muted = new Set(); let minutes = [], engineNow = "";
 const FILE_LIMIT = 30;
 const live = () => !!conv;
 function setLive(on) { if (!on) setAuto(false); ["snapBtn", "talkBtn", "autoBtn", "wrap", "sendCredits"].forEach(id => $(id).disabled = !on || (id === "snapBtn" && !camStream)) }
@@ -227,7 +246,7 @@ async function sendImage(blob, label) {
 function updCount() { $("fileCount").textContent = conv ? `${filesUsed} of ${FILE_LIMIT} uploads used this meeting (camera, board and files share them).` : "" }
 
 /* ---------- log + speaker ---------- */
-function logLine(who, text, cls) { const d = document.createElement("div"); if (cls) d.className = cls; const b = document.createElement("b"); b.textContent = who + ": "; d.append(b, document.createTextNode(text)); $("log").append(d); $("log").scrollTop = 1e9; const n = $("vNotes"); n.scrollTop = 1e9 }
+function logLine(who, text, cls) { if (conv) minutes.push({ who, text, t: Math.round((Date.now() - t0) / 1000) }); const d = document.createElement("div"); if (cls) d.className = cls; const b = document.createElement("b"); b.textContent = who + ": "; d.append(b, document.createTextNode(text)); $("log").append(d); $("log").scrollTop = 1e9; const n = $("vNotes"); n.scrollTop = 1e9 }
 function sysLine(t) { const d = document.createElement("div"); d.className = "sys"; d.textContent = t; $("log").append(d) }
 function segments(msg) {
   const out = []; let last = 0, m; const re = new RegExp(`<(${TAGS.join("|")})>([\\s\\S]*?)<\\/\\1>`, "g");
@@ -257,11 +276,70 @@ function unlockAudio() {
   try { if (navigator.audioSession) navigator.audioSession.type = "play-and-record" } catch (_) {}
   try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { unlockCtx = unlockCtx || new AC(); const b = unlockCtx.createBuffer(1, 1, 22050), src = unlockCtx.createBufferSource(); src.buffer = b; src.connect(unlockCtx.destination); src.start(0); unlockCtx.resume && unlockCtx.resume() } } catch (_) {}
 }
+/* ---------- engines: ElevenLabs voices, or the free unlimited engine (Gemini + phone voices) ---------- */
+let fe = null, inLevel = 0, fid = 0; const blobs = {};
+const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob) });
+const freeReady = import("./free.js?v=2").then(m => { if (m && !fe) fe = m.createFreeEngine(freeUI); return m }).catch(e => { console.warn(e); return null });
+function freeConv() {
+  return {
+    free: true, sendContextualUpdate: t => fe.ctx(t), sendUserMessage: t => fe.user(t),
+    async uploadFile(blob) { const id = "f" + (++fid); blobs[id] = blob; return { fileId: id } },
+    async sendMultimodalMessage({ text, fileIds }) { const bl = blobs[fileIds[0]]; delete blobs[fileIds[0]]; fe.image(await b64(bl), bl.type || "image/png", text) },
+    setMicMuted: m => fe.pauseMic(m), endSession: () => fe.end(), getId: () => "free-" + t0,
+    getInputVolume: () => inLevel, getOutputVolume: () => (window.speechSynthesis && speechSynthesis.speaking ? .35 : 0)
+  };
+}
+function connectedUI(kind) {
+  engineNow = kind; minutes = [];
+  setStatus("Live", 1); $("go").disabled = false; $("go").textContent = "End meeting"; $("go").classList.add("end"); $("engPill").hidden = kind !== "free";
+  t0 = Date.now(); filesUsed = 0; updCount(); setLive(true); sysLine("Meeting started " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + (kind === "free" ? " · free mode (Gemini + phone voices)" : ""));
+  tick = setInterval(() => { const s = (Date.now() - t0) / 1000 | 0; $("timer").textContent = String(s / 60 | 0).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0") }, 500);
+  if (muted.size) send.ctx(`MUTED: ${[...muted].join(", ")}.`);
+  if (bossMuted) conv.setMicMuted(true);
+  if (track) send.ctx(track);
+  if (camStream) { send.ctx("CAMERA ON: the boss's camera is on."); setTimeout(snap, 2500) }
+  flushQueue(); keepAwake(true);
+}
+function disconnectedUI(id) {
+  const dur = $("timer").textContent, kind = engineNow; conv = null; clearInterval(tick); talking(null); setLive(false); keepAwake(false); inLevel = 0;
+  setStatus("Ended"); $("go").disabled = false; $("go").textContent = "Start meeting"; $("go").classList.remove("end"); $("engPill").hidden = true;
+  sysLine(`Meeting ended (${dur}). Tell Claude "we had a meeting".`);
+  const hist = LS.get("meetings", []); hist.unshift({ id, at: Date.now(), dur }); LS.set("meetings", hist.slice(0, 30)); updCount();
+  if (minutes.length) saveMeeting({ id, engine: kind, at: t0, ended: Date.now(), dur, brief: $("brief").textContent.startsWith("No brief") ? "" : $("brief").textContent, minutes });
+}
+const freeUI = {
+  get: (k, d) => LS.get(k, d), ctx: () => unlockCtx,
+  talking: who => { if (who) { mode = "speaking"; lastSpeakerAt = performance.now(); clearTimeout(autoT) } talking(who) },
+  isMuted: who => muted.has(who), bossMuted: () => bossMuted,
+  bossSaid: t => { logLine("Boss", t, "me"); scan(t, "Boss"); if (autoOn) autoLeft = AUTO_ROUNDS },
+  teamSaid: (segs, raw) => { plan = segs; segs.forEach(([n, t]) => logLine(n, t)); scan(segs.map(x => x[1]).join("\n"), "Team"); if (/\bBRIEF\b/i.test(raw) && /\bSCENES?\b/i.test(raw)) saveBrief(segs) },
+  teamDraw: p => teamDraw(p), segments: m => segments(m),
+  status: (t, on) => setStatus(t, on), error: t => { toast(t, 1); sysLine(t) }, level: v => { inLevel = v },
+  afterTeam: () => { mode = "listening"; talking(null); scheduleAuto() },
+  connected: () => connectedUI("free"), disconnected: () => disconnectedUI("free-" + t0)
+};
+async function startFree() {
+  const mod = await freeReady; if (!mod) throw new Error("Couldn't load free mode. Check your internet and reload.");
+  if (!fe) fe = mod.createFreeEngine(freeUI);
+  conv = freeConv();
+  try { await fe.start() } catch (e) { conv = null; throw e }
+}
+function engineChoice() { return LS.get("engine", "auto") }
 $("go").onclick = async () => {
   if (conv) { $("go").disabled = true; try { await conv.endSession() } catch (_) {} return }
   unlockAudio();
+  const eng = engineChoice(), hasKey = !!LS.get("gkey", "");
+  const elOut = Date.now() - LS.get("elOut", 0) < 6 * 3600e3;
+  if (eng !== "eleven") try { fe && fe.unlock() } catch (_) {}
+  if (eng === "free" || (eng === "auto" && hasKey && elOut)) return goFree();
   $("go").disabled = true; setStatus("Connecting…");
-  let step = "microphone";
+  let step = "microphone", connectedAt = 0, gotTeam = false;
+  const fallback = why => {
+    if (eng !== "auto") return false;
+    LS.set("elOut", Date.now());
+    if (!hasKey) { sysLine(why + " Add your free Gemini key in Setup and meetings switch to free mode automatically."); showTab("vSetup"); return true }
+    sysLine(why + " Switching to free mode…"); goFree(); return true;
+  };
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error("This browser can't use the microphone here. Open the page in Safari (iPhone) or Chrome."), { name: "NoMic" });
     const probe = await navigator.mediaDevices.getUserMedia({ audio: true }); probe.getTracks().forEach(t => t.stop());
@@ -270,22 +348,12 @@ $("go").onclick = async () => {
     const opts = {
       agentId: AGENT, connectionType: "webrtc",
       clientTools: { draw_on_board: p => teamDraw(p || {}) },
-      onConnect: () => {
-        setStatus("Live", 1); $("go").disabled = false; $("go").textContent = "End meeting"; $("go").classList.add("end");
-        t0 = Date.now(); filesUsed = 0; updCount(); setLive(true); sysLine("Meeting started " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
-        tick = setInterval(() => { const s = (Date.now() - t0) / 1000 | 0; $("timer").textContent = String(s / 60 | 0).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0") }, 500);
-        if (muted.size) send.ctx(`MUTED: ${[...muted].join(", ")}.`);
-        if (bossMuted) conv.setMicMuted(true);
-        if (track) send.ctx(track);
-        if (camStream) { send.ctx("CAMERA ON: the boss's camera is on."); setTimeout(snap, 2500) }
-        flushQueue(); keepAwake(true);
-      },
+      onConnect: () => { connectedAt = Date.now(); connectedUI("eleven") },
       onDisconnect: () => {
         const id = conv && conv.getId ? (() => { try { return conv.getId() } catch (_) { return "" } })() : "";
-        const dur = $("timer").textContent; conv = null; clearInterval(tick); talking(null); setLive(false); keepAwake(false);
-        setStatus("Ended"); $("go").disabled = false; $("go").textContent = "Start meeting"; $("go").classList.remove("end");
-        sysLine(`Meeting ended (${dur}). Tell Claude "we had a meeting".`);
-        const hist = LS.get("meetings", []); hist.unshift({ id, at: Date.now(), dur }); LS.set("meetings", hist.slice(0, 30)); updCount();
+        const quick = !gotTeam && Date.now() - connectedAt < 9000;
+        disconnectedUI(id);
+        if (quick) fallback("ElevenLabs ended the call straight away (usually: credits used up).");
       },
       onError: m => { const t = String(m || "Something went wrong."); toast(t, 1); sysLine(t + (/not available|quota|limit|credit/i.test(t) ? " (Your ElevenLabs credits may be used up.)" : "")) },
       onModeChange: ({ mode: m }) => { mode = m; if (m === "speaking") { planStart = performance.now(); clearTimeout(autoT) } else { talking(null); scheduleAuto() } },
@@ -294,6 +362,7 @@ $("go").onclick = async () => {
         const ai = role === "agent" || source === "ai";
         if (!ai && /^(KEEP GOING|I'm stepping away)/.test(message)) return;
         if (!ai) { logLine("Boss", message, "me"); scan(message, "Boss"); if (autoOn && !/KEEP GOING/.test(message)) { autoLeft = AUTO_ROUNDS } return }
+        gotTeam = true; LS.set("elOut", 0);
         plan = segments(message); planStart = performance.now();
         plan.forEach(([n, t]) => logLine(n, t));
         const full = plan.map(([n, t]) => t).join("\n");
@@ -305,13 +374,76 @@ $("go").onclick = async () => {
     catch (e1) { sysLine("WebRTC didn't connect, trying the backup connection…"); opts.connectionType = "websocket"; conv = await Conversation.startSession(opts) }
   } catch (e) {
     conv = null; setStatus("Not started"); $("go").disabled = false;
+    if (e && e.name !== "NotAllowedError" && e.name !== "NoMic" && step !== "microphone" && fallback("ElevenLabs didn't connect.")) return;
     const msg = e && e.name === "NotAllowedError" ? (IOS ? "Microphone blocked. iPhone: Settings → Safari → Microphone → Allow (or tap ᴀA in the address bar → Website Settings → Microphone)." : "Allow the microphone, then tap Start meeting again.")
       : e && e.name === "NoMic" ? e.message
       : step === "loading" ? "Couldn't load the meeting engine. Check your internet and reload the page."
-      : "Couldn't connect: " + (e && e.message || e) + ". If this keeps happening, your ElevenLabs credits may be used up (check elevenlabs.io → Subscription).";
+      : "Couldn't connect: " + (e && e.message || e) + ". If this keeps happening, your ElevenLabs credits may be used up: switch to Free in the Setup tab.";
     toast(msg, 1); sysLine(msg);
   }
 };
+async function goFree() {
+  if (!LS.get("gkey", "")) { const m = "Free mode needs your free Gemini key: add it in the Setup tab (takes a minute)."; toast(m, 1); sysLine(m); showTab("vSetup"); return }
+  $("go").disabled = true; setStatus("Connecting…");
+  try { await startFree() }
+  catch (e) {
+    conv = null; setStatus("Not started"); $("go").disabled = false;
+    const msg = e && e.name === "NotAllowedError" ? (IOS ? "Microphone blocked. iPhone: Settings → Safari → Microphone → Allow." : "Allow the microphone, then tap Start meeting again.") : String(e && e.message || e);
+    toast(msg, 1); sysLine(msg);
+  }
+}
+/* tap your own card to cut the team off (free mode) */
+$("k-Boss").addEventListener("click", e => { if (e.target.closest(".mic")) return; if (conv && conv.free) { fe.interrupt(); toast("Go ahead, the team is listening.") } });
+
+/* ---------- setup ---------- */
+const REPO = "paywand395/claude";
+$("repoName").textContent = REPO;
+function renderEngine() {
+  const e = engineChoice(); $("engBtns").querySelectorAll("[data-e]").forEach(b => b.setAttribute("aria-pressed", b.dataset.e === e));
+  $("engHint").textContent = { auto: "Uses the ElevenLabs voices while you have credits. If ElevenLabs fails or runs out, the meeting switches to free mode by itself.", free: "Always free: Gemini thinks, your phone's voices speak. No limits except Google's free daily cap.", eleven: "Always ElevenLabs voices. Meetings stop when the credits run out." }[e];
+}
+$("engBtns").onclick = e => { const b = e.target.closest("[data-e]"); if (!b) return; LS.set("engine", b.dataset.e); renderEngine() };
+renderEngine();
+$("gkey").value = LS.get("gkey", ""); $("ghtok").value = LS.get("ghtok", "");
+$("gtest").onclick = async () => {
+  const k = $("gkey").value.trim(); if (!k) { $("gres").textContent = "Paste the key first."; return }
+  $("gres").textContent = "Testing…";
+  try { const mod = await freeReady; if (!fe) fe = mod.createFreeEngine(freeUI); const m = await fe.test(k); LS.set("gkey", k); $("gres").textContent = m.length ? `Works. Free mode will use ${m[0]}.` : "The key works, but no free model with audio was found."; }
+  catch (e) { $("gres").textContent = String(e.message || e) }
+};
+$("gforget").onclick = () => { LS.set("gkey", ""); $("gkey").value = ""; $("gres").textContent = "Key removed from this device." };
+$("ghtest").onclick = async () => {
+  const t = $("ghtok").value.trim(); if (!t) { $("ghres").textContent = "Paste the token first."; return }
+  $("ghres").textContent = "Testing…";
+  try { const r = await fetch(`https://api.github.com/repos/${REPO}`, { headers: { Authorization: "Bearer " + t, Accept: "application/vnd.github+json" } }); const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(r.status === 401 ? "GitHub says the token is wrong or expired." : r.status === 404 ? "This token can't see " + REPO + ": give it access to that repo." : "GitHub answered " + r.status);
+    if (j.permissions && !j.permissions.push) throw new Error("The token can read the repo but not write: set Contents to Read and write.");
+    LS.set("ghtok", t); $("ghres").textContent = "Works. Meetings will be sent to Claude."; retryUnsent() }
+  catch (e) { $("ghres").textContent = String(e.message || e) }
+};
+$("ghforget").onclick = () => { LS.set("ghtok", ""); $("ghtok").value = ""; $("ghres").textContent = "Token removed from this device." };
+const utf8b64 = str => { const u = new TextEncoder().encode(str); let b = ""; for (let i = 0; i < u.length; i += 32768) b += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(b) };
+async function pushMeeting(rec) {
+  const tok = LS.get("ghtok", ""); if (!tok) return false;
+  const name = new Date(rec.at).toISOString().slice(0, 19).replace(/[:T]/g, "-") + "-" + rec.engine + ".json";
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/pmotion-meetings/${name}`, { method: "PUT", headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" },
+    body: JSON.stringify({ message: "PMotion meeting " + new Date(rec.at).toLocaleString(), content: utf8b64(JSON.stringify(rec, null, 2)) }) });
+  return r.ok || r.status === 422;
+}
+async function saveMeeting(rec) {
+  const all = LS.get("meetingLogs", []); rec.sent = false; all.unshift(rec); LS.set("meetingLogs", all.slice(0, 15)); renderMeetings();
+  try { if (await pushMeeting(rec)) { markSent(rec.at); sysLine("Meeting sent to Claude.") } else if (LS.get("ghtok", "")) sysLine("Couldn't send the meeting to Claude yet; it's saved here and will retry.") ; else sysLine("Meeting saved on this device. Add a GitHub token in Setup so Claude gets it automatically.") }
+  catch (_) { sysLine("No internet: the meeting is saved here and will be sent later.") }
+}
+function markSent(at) { const all = LS.get("meetingLogs", []); all.forEach(m => { if (m.at === at) m.sent = true }); LS.set("meetingLogs", all); renderMeetings() }
+async function retryUnsent() { for (const m of LS.get("meetingLogs", []).filter(m => !m.sent)) { try { if (await pushMeeting(m)) markSent(m.at) } catch (_) { break } } }
+function renderMeetings() {
+  const all = LS.get("meetingLogs", []); $("mlist").innerHTML = all.length ? "" : '<span class="hint">None yet.</span>';
+  all.forEach((m, i) => { const d = document.createElement("div"); d.className = "btnrow"; const l = document.createElement("span"); l.className = "hint"; l.style.flex = "1"; l.textContent = `${new Date(m.at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })} · ${m.dur} · ${m.engine === "free" ? "free" : "ElevenLabs"} · ${m.sent ? "sent to Claude" : "on this device"}`;
+    const c = document.createElement("button"); c.className = "b"; c.textContent = "Copy"; c.onclick = async () => { const txt = m.minutes.map(x => x.who + ": " + x.text).join("\n") + (m.brief ? "\n\n" + m.brief : ""); try { await navigator.clipboard.writeText(txt); toast("Meeting copied: paste it to Claude.") } catch (_) { toast("Copy didn't work here.", 1) } };
+    d.append(l, c); $("mlist").append(d) });
+}
+renderMeetings(); setTimeout(retryUnsent, 4000);
 function setStatus(s, on) { $("status").textContent = s; $("status").classList.toggle("live", !!on); document.body.classList.toggle("live", !!on) }
 async function keepAwake(on) { try { if (on && "wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); else if (wakeLock) { await wakeLock.release(); wakeLock = null } } catch (_) {} }
 let autoOn = false, autoLeft = 0, autoT = null; const AUTO_ROUNDS = 6;
