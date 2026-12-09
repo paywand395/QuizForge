@@ -99,6 +99,7 @@ audio{width:100%}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#16301f;border:1px solid rgba(24,200,98,.5);color:var(--grn2);padding:9px 16px;border-radius:999px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 #toast.err{background:#3a1d14;border-color:#a2483a;color:#ffd0c6}
+.bigboard .layout{grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr)}.bigboard .team{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}.panel{position:static;height:auto;min-height:0;max-height:none}.view{max-height:none}#vNotes .log{max-height:340px;overflow:auto}}
 @media(orientation:portrait) and (min-width:700px){.layout{grid-template-columns:minmax(0,1fr)}.panel{position:static;height:calc(100vh - 860px);min-height:420px}.av,#camBox{width:min(120px,50%)}}
 @media(max-width:560px){#timer{display:none}body.live #timer{display:inline}body.live #status{display:none}h1{font-size:23px}.logo{width:36px;height:36px;font-size:22px;border-radius:11px}header{gap:8px}.team{gap:8px}.card{padding:9px 6px 10px;border-radius:18px}.card .tag{display:none}.card .mic{width:32px;height:32px;top:6px;right:6px}.card .mic svg{width:15px;height:15px}.card p{display:none}.av,#camBox{width:62%;margin:12px 0 6px}.card h2{font-size:15px}.dk .lbl{display:none}.dk{padding:0 14px}#go{padding:12px 26px;font-size:18px}.hright .ghost{display:none}}
@@ -128,7 +129,7 @@ audio{width:100%}
       <section class="view" id="vBoard">
         <div class="btnrow" id="pens"></div>
         <div class="boardwrap"><canvas id="board" width="1200" height="900"></canvas></div>
-        <div class="btnrow"><button class="b" id="undo">Undo</button><button class="b" id="clear">Clear</button><button class="b g" id="showBoard">Show the team</button></div>
+        <div class="btnrow"><button class="b" id="undo">Undo</button><button class="b" id="clear">Clear</button><button class="b g" id="showBoard">Show the team</button><button class="b" id="bigBoard" aria-pressed="false">Bigger board</button></div>
         <div class="hint">Sketch a layout, a camera path or a frame. "Show the team" sends it into the meeting so they can react, and it stays in the meeting for Claude.</div>
       </section>
       <section class="view" id="vFiles">
@@ -161,6 +162,7 @@ audio{width:100%}
   <button class="dk" id="camBtn" aria-pressed="false" title="Camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><span class="lbl">Camera</span></button>
   <button class="dk" id="snapBtn" disabled title="Show the team your camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="4"/><path d="M4 8h3l2-3h6l2 3h3v11H4z"/></svg><span class="lbl">Show me</span></button>
   <button id="go">Start meeting</button>
+  <button class="dk" id="autoBtn" aria-pressed="false" disabled title="The team keeps discussing while you're away"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><span class="lbl">Team talks</span></button>
   <button class="dk" id="talkBtn" disabled title="Let the team talk it over"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h11v8H8l-4 3zM10 16h6l4 3v-8h-3"/></svg><span class="lbl">Talk it over</span></button>
 </div>
 <div id="toast" role="status"></div>
@@ -214,7 +216,7 @@ let Conversation = null, conv = null, t0 = 0, tick = null, mode = "listening", b
 const muted = new Set();
 const FILE_LIMIT = 30;
 const live = () => !!conv;
-function setLive(on) { ["snapBtn", "talkBtn", "wrap", "sendCredits"].forEach(id => $(id).disabled = !on || (id === "snapBtn" && !camStream)) }
+function setLive(on) { if (!on) setAuto(false); ["snapBtn", "talkBtn", "autoBtn", "wrap", "sendCredits"].forEach(id => $(id).disabled = !on || (id === "snapBtn" && !camStream)) }
 const send = { ctx(t) { if (conv) try { conv.sendContextualUpdate(t) } catch (_) {} }, user(t) { if (conv) try { conv.sendUserMessage(t) } catch (_) {} } };
 async function sendImage(blob, label) {
   if (!conv) { toast("Start the meeting first.", 1); return false }
@@ -253,6 +255,7 @@ $("go").onclick = async () => {
     await navigator.mediaDevices.getUserMedia({ audio: true });
     conv = await Conversation.startSession({
       agentId: AGENT, connectionType: "webrtc",
+      clientTools: { draw_on_board: p => teamDraw(p || {}) },
       onConnect: () => {
         setStatus("Live", 1); $("go").disabled = false; $("go").textContent = "End meeting"; $("go").classList.add("end");
         t0 = Date.now(); filesUsed = 0; updCount(); setLive(true); sysLine("Meeting started " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
@@ -271,11 +274,12 @@ $("go").onclick = async () => {
         const hist = LS.get("meetings", []); hist.unshift({ id, at: Date.now(), dur }); LS.set("meetings", hist.slice(0, 30)); updCount();
       },
       onError: m => toast(String(m || "Something went wrong."), 1),
-      onModeChange: ({ mode: m }) => { mode = m; if (m === "speaking") planStart = performance.now(); else talking(null) },
+      onModeChange: ({ mode: m }) => { mode = m; if (m === "speaking") { planStart = performance.now(); clearTimeout(autoT) } else { talking(null); scheduleAuto() } },
       onAgentSpeakerChange: id => { lastSpeakerAt = performance.now(); talking(VOICES[id] || "Director") },
       onMessage: ({ message, source, role }) => {
         const ai = role === "agent" || source === "ai";
-        if (!ai) { logLine("Boss", message, "me"); scan(message, "Boss"); return }
+        if (!ai && /^(KEEP GOING|I'm stepping away)/.test(message)) return;
+        if (!ai) { logLine("Boss", message, "me"); scan(message, "Boss"); if (autoOn && !/KEEP GOING/.test(message)) { autoLeft = AUTO_ROUNDS } return }
         plan = segments(message); planStart = performance.now();
         plan.forEach(([n, t]) => logLine(n, t));
         const full = plan.map(([n, t]) => t).join("\n");
@@ -290,6 +294,13 @@ $("go").onclick = async () => {
 };
 function setStatus(s, on) { $("status").textContent = s; $("status").classList.toggle("live", !!on); document.body.classList.toggle("live", !!on) }
 async function keepAwake(on) { try { if (on && "wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); else if (wakeLock) { await wakeLock.release(); wakeLock = null } } catch (_) {} }
+let autoOn = false, autoLeft = 0, autoT = null; const AUTO_ROUNDS = 6;
+function setAuto(on) { autoOn = on; autoLeft = on ? AUTO_ROUNDS : 0; clearTimeout(autoT); $("autoBtn").setAttribute("aria-pressed", on); if (on && conv) { send.user("I'm stepping away for a bit: keep discussing among yourselves and settle the details. I'm still listening."); toast("The team keeps talking. Tap again, or just speak, to take over.") } }
+function scheduleAuto() {
+  clearTimeout(autoT); if (!autoOn || !conv || autoLeft <= 0) { if (autoOn && autoLeft <= 0) { setAuto(false); toast("The team paused for you.") } return }
+  autoT = setTimeout(() => { if (!autoOn || !conv || mode !== "listening") return; let v = 0; try { v = conv.getInputVolume() } catch (_) {} if (v > .08) { scheduleAuto(); return } autoLeft--; send.user(`KEEP GOING (the boss is listening; ${autoLeft} rounds left before you check with him).`) }, 3200);
+}
+$("autoBtn").onclick = () => setAuto(!autoOn);
 $("talkBtn").onclick = () => send.user("Talk it over between yourselves for a bit, then sum up for me.");
 $("wrap").onclick = () => { send.user("Wrap it up: read the brief."); showTab("vBrief"); toast("The Director is reading the brief.") };
 
@@ -324,7 +335,7 @@ async function snap() {
 $("snapBtn").onclick = snap;
 
 /* ---------- whiteboard ---------- */
-const bd = $("board"), bx = bd.getContext("2d"); let strokes = LS.get("board", []), cur = null, pen = { c: "#ffffff", w: 6 };
+const bd = $("board"), bx = bd.getContext("2d"); let strokes = LS.get("board", []), cur = null, pen = { c: "#ffffff", w: 6 }, team = LS.get("teamBoard", []);
 const PENS = [["#ffffff", "White"], ["#18c862", "Green"], ["#ffd23f", "Yellow"], ["#ff7a66", "Red"], ["eraser", "Eraser"]];
 $("pens").innerHTML = PENS.map(([c, l], i) => c === "eraser" ? `<button class="b" data-c="eraser" aria-pressed="false">Eraser</button>` : `<button class="sw" data-c="${c}" aria-label="${l}" aria-pressed="${i === 0}" style="background:${c}"></button>`).join("") + `<button class="b" id="thick">Thick</button>`;
 $("pens").onclick = e => { const b = e.target.closest("[data-c]"); if (b) { pen.c = b.dataset.c; $("pens").querySelectorAll("[data-c]").forEach(x => x.setAttribute("aria-pressed", x === b)) } if (e.target.id === "thick") { pen.w = pen.w === 6 ? 14 : 6; e.target.textContent = pen.w === 6 ? "Thick" : "Thin" } };
@@ -332,6 +343,7 @@ function sizeBoard() { draw() }
 function draw() {
   bx.fillStyle = "#0b100b"; bx.fillRect(0, 0, 1200, 900);
   bx.strokeStyle = "rgba(120,255,160,.07)"; bx.lineWidth = 1; for (let x = 0; x <= 1200; x += 60) { bx.beginPath(); bx.moveTo(x, 0); bx.lineTo(x, 900); bx.stroke() } for (let y = 0; y <= 900; y += 60) { bx.beginPath(); bx.moveTo(0, y); bx.lineTo(1200, y); bx.stroke() }
+  drawTeam();
   for (const s of strokes) { bx.strokeStyle = s.c === "eraser" ? "#0b100b" : s.c; bx.lineWidth = s.c === "eraser" ? 40 : s.w; bx.lineCap = bx.lineJoin = "round"; bx.beginPath(); s.p.forEach(([x, y], i) => i ? bx.lineTo(x, y) : bx.moveTo(x, y)); if (s.p.length === 1) bx.lineTo(s.p[0][0] + .1, s.p[0][1]); bx.stroke() }
 }
 const pt = e => { const r = bd.getBoundingClientRect(); return [(e.clientX - r.left) * 1200 / r.width, (e.clientY - r.top) * 900 / r.height] };
@@ -340,13 +352,44 @@ bd.addEventListener("pointermove", e => { if (!cur) return; cur.p.push(pt(e)); d
 const endStroke = () => { if (cur) { cur = null; LS.set("board", strokes.slice(-400)) } };
 bd.addEventListener("pointerup", endStroke); bd.addEventListener("pointercancel", endStroke);
 $("undo").onclick = () => { strokes.pop(); draw(); LS.set("board", strokes) };
-$("clear").onclick = () => { if (!strokes.length) return; strokes = []; draw(); LS.set("board", strokes); toast("Board cleared.") };
+$("clear").onclick = () => { if (!strokes.length && !team.length) return; strokes = []; team = []; draw(); LS.set("board", strokes); LS.set("teamBoard", team); toast("Board cleared.") };
 $("showBoard").onclick = async () => {
-  if (!strokes.length) { toast("Draw something first.", 1); return }
+  if (!strokes.length && !team.length) { toast("Draw something first.", 1); return }
   const c = document.createElement("canvas"); c.width = 800; c.height = 600; c.getContext("2d").drawImage(bd, 0, 0, 800, 600);
   const blob = await new Promise(r => c.toBlob(r, "image/png"));
   if (await sendImage(blob, "WHITEBOARD: the boss's sketch, just now. React to what is actually drawn.")) { sysLine("You showed the team the board."); toast("The team sees your sketch.") }
 };
+const COL = { white: "#ffffff", green: "#18c862", yellow: "#ffd23f", red: "#ff7a66" };
+function drawTeam() {
+  const X = v => Math.max(0, Math.min(100, +v || 0)) * 12, Y = v => Math.max(0, Math.min(100, +v || 0)) * 9;
+  for (const it of team) {
+    const c = COL[it.color] || (it.kind === "text" ? COL.yellow : COL.white); bx.strokeStyle = bx.fillStyle = c; bx.lineWidth = 5; bx.lineCap = bx.lineJoin = "round";
+    const fs = { small: 30, medium: 42, large: 60 }[it.size] || 40; bx.font = `600 ${fs}px Inter, sans-serif`; bx.textBaseline = "middle";
+    const x = X(it.x), y = Y(it.y), x2 = X(it.x2 ?? it.x), y2 = Y(it.y2 ?? it.y);
+    if (it.kind === "text") { bx.textAlign = "left"; fillWrap(String(it.text || ""), x, y, 1200 - x - 20, fs) }
+    else if (it.kind === "box") { bx.strokeRect(Math.min(x, x2), Math.min(y, y2), Math.abs(x2 - x), Math.abs(y2 - y)); if (it.text) { bx.font = `600 ${Math.min(fs, 34)}px Inter`; bx.textAlign = "center"; fillWrap(String(it.text), (x + x2) / 2, (y + y2) / 2, Math.abs(x2 - x) - 16, Math.min(fs, 34), true) } }
+    else if (it.kind === "line" || it.kind === "arrow") { bx.beginPath(); bx.moveTo(x, y); bx.lineTo(x2, y2); bx.stroke(); if (it.kind === "arrow") { const a = Math.atan2(y2 - y, x2 - x); bx.beginPath(); bx.moveTo(x2, y2); bx.lineTo(x2 - 26 * Math.cos(a - .45), y2 - 26 * Math.sin(a - .45)); bx.lineTo(x2 - 26 * Math.cos(a + .45), y2 - 26 * Math.sin(a + .45)); bx.closePath(); bx.fill() } if (it.text) { bx.font = "600 30px Inter"; bx.textAlign = "center"; bx.fillText(String(it.text), (x + x2) / 2, (y + y2) / 2 - 24) } }
+    else if (it.kind === "circle") { bx.beginPath(); bx.arc(x, y, Math.max(4, (+it.r || 5) * 9), 0, 6.283); bx.stroke(); if (it.text) { bx.textAlign = "center"; bx.fillText(String(it.text), x, y) } }
+    else if (it.kind === "frame") { const w = Math.max(40, (+it.w || 25) * 12), h = w * 16 / 9; bx.lineWidth = 4; roundRect(x, y, w, Math.min(h, 900 - y - 4), 18); if (it.text) { bx.font = "600 28px Inter"; bx.textAlign = "center"; bx.fillText(String(it.text), x + w / 2, Math.min(y + h, 880) + 0 - 20) } }
+  }
+}
+function roundRect(x, y, w, h, r) { bx.beginPath(); bx.moveTo(x + r, y); bx.arcTo(x + w, y, x + w, y + h, r); bx.arcTo(x + w, y + h, x, y + h, r); bx.arcTo(x, y + h, x, y, r); bx.arcTo(x, y, x + w, y, r); bx.closePath(); bx.stroke() }
+function fillWrap(t, x, y, maxW, fs, center) {
+  const words = t.split(/\s+/), lines = []; let line = "";
+  for (const w of words) { const test = line ? line + " " + w : w; if (bx.measureText(test).width > maxW && line) { lines.push(line); line = w } else line = test }
+  if (line) lines.push(line); const y0 = center ? y - (lines.length - 1) * fs * .6 : y;
+  lines.forEach((l, i) => bx.fillText(l, x, y0 + i * fs * 1.2));
+}
+function teamDraw({ by, items, clear_first }) {
+  if (clear_first) team = [];
+  const list = Array.isArray(items) ? items.slice(0, 40) : [];
+  team.push(...list); team = team.slice(-200); LS.set("teamBoard", team); draw();
+  showTab("vBoard"); sysLine(`${by || "The team"} drew on the board.`); toast(`${by || "The team"} is drawing on the board.`);
+  try { const c = document.createElement("canvas"); c.width = 600; c.height = 450; c.getContext("2d").drawImage(bd, 0, 0, 600, 450); LS.set("lastTeamBoard", c.toDataURL("image/jpeg", .7)) } catch (_) {}
+  return "Drawn on the boss's board.";
+}
+window.pmTeamDraw = teamDraw;
+$("bigBoard").onclick = e => { const on = document.body.classList.toggle("bigboard"); e.target.setAttribute("aria-pressed", on); e.target.textContent = on ? "Smaller board" : "Bigger board" };
 draw();
 
 /* ---------- files ---------- */
