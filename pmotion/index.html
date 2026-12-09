@@ -287,7 +287,7 @@ $("go").onclick = async () => {
         sysLine(`Meeting ended (${dur}). Tell Claude "we had a meeting".`);
         const hist = LS.get("meetings", []); hist.unshift({ id, at: Date.now(), dur }); LS.set("meetings", hist.slice(0, 30)); updCount();
       },
-      onError: m => toast(String(m || "Something went wrong."), 1),
+      onError: m => { const t = String(m || "Something went wrong."); toast(t, 1); sysLine(t + (/not available|quota|limit|credit/i.test(t) ? " (Your ElevenLabs credits may be used up.)" : "")) },
       onModeChange: ({ mode: m }) => { mode = m; if (m === "speaking") { planStart = performance.now(); clearTimeout(autoT) } else { talking(null); scheduleAuto() } },
       onAgentSpeakerChange: id => { lastSpeakerAt = performance.now(); talking(VOICES[id] || "Director") },
       onMessage: ({ message, source, role }) => {
@@ -308,7 +308,7 @@ $("go").onclick = async () => {
     const msg = e && e.name === "NotAllowedError" ? (IOS ? "Microphone blocked. iPhone: Settings → Safari → Microphone → Allow (or tap ᴀA in the address bar → Website Settings → Microphone)." : "Allow the microphone, then tap Start meeting again.")
       : e && e.name === "NoMic" ? e.message
       : step === "loading" ? "Couldn't load the meeting engine. Check your internet and reload the page."
-      : "Couldn't connect: " + (e && e.message || e);
+      : "Couldn't connect: " + (e && e.message || e) + ". If this keeps happening, your ElevenLabs credits may be used up (check elevenlabs.io → Subscription).";
     toast(msg, 1); sysLine(msg);
   }
 };
