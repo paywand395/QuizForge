@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PMotion Team</title>
-<meta name="theme-color" content="#0a0d0a">
+<meta name="theme-color" content="#070907">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,129 +12,240 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PMotion">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#070907;--card:#0f140f;--line:rgba(120,255,160,.10);--ink:#eef5ec;--mute:#9db09f;--peach:#ffd23f;--orange:#ffd23f;--green:#18c862;--glow:rgba(24,200,98,.55)}
-*{box-sizing:border-box;margin:0}
+/* PMotion Team v2: black, green, yellow. Team on the left, tools panel on the right (tablet); stacked on phone. */
+:root{--bg:#070907;--card:#0f140f;--card2:#131a13;--line:rgba(120,255,160,.11);--ink:#eef5ec;--mute:#9db09f;--yel:#ffd23f;--grn:#18c862;--grn2:#7dffb1;--red:#ff7a66;--glow:rgba(24,200,98,.55)}
+*{box-sizing:border-box;margin:0;min-width:0}
 html,body{height:100%}
-body{background:radial-gradient(110% 70% at 50% -15%,#0f3a22 0%,#0a160e 45%,var(--bg) 78%);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
-.wrap{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:28px clamp(14px,3vw,44px) 40px}
-header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
-h1{font:600 clamp(30px,4.4vw,52px)/1 Fredoka,sans-serif;letter-spacing:-.5px;text-shadow:0 0 28px rgba(24,200,98,.35)}
-.pill{border:1px solid var(--line);background:rgba(255,255,255,.04);padding:7px 16px;border-radius:999px;color:var(--mute);font-size:15px}
-.pill.live{color:#7dffb1;border-color:rgba(24,200,98,.55);background:rgba(24,200,98,.12)}
-.timer{margin-left:auto;font:500 18px Inter;font-variant-numeric:tabular-nums;border:1px solid var(--line);padding:8px 18px;border-radius:999px;color:var(--mute)}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.6vw,22px)}
-.card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01)) ,var(--card);border:1px solid var(--line);border-radius:30px;padding:18px 18px 22px;display:flex;flex-direction:column;align-items:center;min-height:300px;transition:box-shadow .25s,border-color .25s,opacity .25s,transform .25s}
-.card::before{content:"";position:absolute;left:28px;right:28px;top:-1px;height:6px;border-radius:0 0 6px 6px;background:rgba(255,255,255,.12)}
-.card .tag{align-self:flex-start;color:var(--mute);font-size:14px}
-.card .mic{position:absolute;top:14px;right:14px;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);display:grid;place-items:center;cursor:pointer}
-.card .mic:focus-visible,button:focus-visible{outline:2px solid var(--peach);outline-offset:3px}
-.card .mic svg{width:22px;height:22px}
-.card .av{width:min(150px,62%);aspect-ratio:1;margin:18px 0 14px;border-radius:50%;transition:transform .15s}
-.card h2{font:600 clamp(18px,2.1vw,26px)/1.1 Fredoka,sans-serif;color:var(--peach);text-align:center}
-.card p{color:var(--mute);font-size:14.5px;text-align:center;margin-top:6px}
-.card.talking{border-color:rgba(24,200,98,.7);box-shadow:0 0 0 1px rgba(24,200,98,.45),0 0 46px var(--glow)}
-.card.talking::before{background:var(--green)}
-.card.muted{opacity:.45}
+body{background:radial-gradient(110% 70% at 50% -15%,#0f3a22 0%,#0a160e 45%,var(--bg) 78%) fixed;color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:1600px;margin:0 auto;padding:18px clamp(12px,2.4vw,32px) 110px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.logo{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--grn);color:#0a0d0a;font:700 27px Fredoka,sans-serif;position:relative;flex:none}
+.logo i{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--yel)}
+h1{font:600 clamp(26px,3.4vw,44px)/1 Fredoka,sans-serif;text-shadow:0 0 28px rgba(24,200,98,.3)}
+.pill{border:1px solid var(--line);background:rgba(255,255,255,.04);padding:6px 14px;border-radius:999px;color:var(--mute);font-size:14px;white-space:nowrap}
+.pill.live{color:var(--grn2);border-color:rgba(24,200,98,.55);background:rgba(24,200,98,.12)}
+.hright{margin-left:auto;display:flex;gap:8px;align-items:center}
+.ghost[hidden]{display:none}
+.ghost{border:1px solid rgba(255,210,63,.45);background:transparent;color:var(--yel);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}
+#timer{font-variant-numeric:tabular-nums}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:18px;align-items:start}
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0)),var(--card);border:1px solid var(--line);border-radius:24px;padding:12px 12px 14px;display:flex;flex-direction:column;align-items:center;transition:box-shadow .2s,border-color .2s,opacity .2s}
+.card::before{content:"";position:absolute;left:24px;right:24px;top:-1px;height:5px;border-radius:0 0 5px 5px;background:rgba(255,255,255,.1)}
+.card .tag{align-self:flex-start;color:var(--mute);font-size:12.5px}
+.card .mic{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);display:grid;place-items:center}
+.card .mic svg{width:18px;height:18px}
+.av{width:min(108px,58%);aspect-ratio:1;margin:8px 0 8px;border-radius:50%;transition:transform .12s}
+.card h2{font:600 clamp(17px,1.7vw,22px)/1.1 Fredoka,sans-serif;color:var(--yel);text-align:center}
+.card p{color:var(--mute);font-size:12.5px;text-align:center;margin-top:3px}
+.card.new h2::after{content:"new";font:600 10px Inter;color:#0a0d0a;background:var(--grn);border-radius:6px;padding:1px 5px;margin-left:6px;vertical-align:3px}
+.card.talking{border-color:rgba(24,200,98,.75);box-shadow:0 0 0 1px rgba(24,200,98,.45),0 0 40px var(--glow)}
+.card.talking::before{background:var(--grn)}
+.card.muted{opacity:.42}
 .card.muted .mic{background:#3a1d14;border-color:#a2483a}
-.card.notes{align-items:stretch}
-.card.notes .log{flex:1;overflow:auto;margin-top:12px;font-size:13.5px;line-height:1.45;color:#e2d4c6;max-height:240px;padding-right:4px}
-.log b{color:var(--peach);font-weight:600}
+#camBox{width:min(108px,58%);aspect-ratio:1;margin:8px 0;border-radius:50%;overflow:hidden;display:none;border:2px solid var(--grn)}
+#camBox video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.boss.cam .av{display:none}.boss.cam #camBox{display:block}
+.panel{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:24px;display:flex;flex-direction:column;height:calc(100vh - 120px);min-height:520px;overflow:hidden}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;border:0;background:transparent;color:var(--mute);padding:8px 10px;border-radius:12px;font-weight:600;font-size:13.5px}
+.tabs button[aria-selected=true]{background:rgba(24,200,98,.16);color:var(--grn2)}
+.tabs .dot[hidden]{display:none}
+.tabs .dot{display:inline-block;min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#170807;font-size:11px;line-height:17px;text-align:center;margin-left:4px;padding:0 4px}
+.view{display:none;flex:1;overflow:auto;padding:14px}
+.view.on{display:flex;flex-direction:column;gap:10px}
+.log{font-size:13.5px;line-height:1.45}
 .log div{margin-bottom:7px}
-.foot{text-align:center;margin-top:30px}
-.foot p{color:#e4d6c8;font-size:clamp(15px,1.6vw,19px);margin-bottom:16px}
-#go{font:600 clamp(20px,2.3vw,28px) Fredoka,sans-serif;color:#0a0d0a;background:var(--orange);border:0;border-radius:999px;padding:18px 58px;cursor:pointer;box-shadow:0 12px 40px rgba(255,210,63,.3)}
-#go.end{background:#16301f;color:#7dffb1;box-shadow:none;border:1px solid rgba(24,200,98,.5)}
-.brand{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--green);color:#0a0d0a;font:700 28px Fredoka,sans-serif;position:relative}
-.brand i{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--peach)}
-#install{display:none;font:600 14px Inter;background:transparent;color:var(--peach);border:1px solid rgba(255,210,63,.45);border-radius:999px;padding:7px 14px;cursor:pointer}
-#go:disabled{opacity:.6;cursor:default}
-.err{color:#ff9b8a;margin-top:12px;font-size:14px;min-height:20px}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{min-height:250px}}
-@media(max-width:420px){.card .mic{width:44px;height:44px}.card{padding:14px 12px 18px;border-radius:24px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.log b{color:var(--yel);font-weight:600}
+.log .me b{color:var(--grn2)}
+.log .sys{color:var(--mute);font-style:italic}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.b{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:9px 13px;font-weight:600;font-size:13.5px;min-height:40px}
+.b.y{background:var(--yel);color:#0a0d0a;border-color:transparent}
+.b.g{background:rgba(24,200,98,.15);border-color:rgba(24,200,98,.5);color:var(--grn2)}
+.b[disabled]{opacity:.45;cursor:default}
+.hint{color:var(--mute);font-size:12.5px}
+pre.brief{white-space:pre-wrap;font:13.5px/1.5 Inter;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.boardwrap{position:relative;background:#0b100b;border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none}
+#board{display:block;width:100%;aspect-ratio:4/3;cursor:crosshair}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;min-height:0;padding:0}
+.sw[aria-pressed=true]{border-color:#fff}
+.item{display:flex;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px}
+.item img{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none}
+.item .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .st{color:var(--mute);font-size:12px;white-space:nowrap}
+.drop{border:1.5px dashed rgba(255,210,63,.45);border-radius:14px;padding:18px;text-align:center;color:var(--mute)}
+.drop label{color:var(--yel);font-weight:600;cursor:pointer}
+input[type=number],input[type=text]{background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font:inherit;font-size:16px;width:100%}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 84px 70px;gap:8px;align-items:center;font-size:13.5px}
+.crow span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--yel)}
+.total{display:flex;justify-content:space-between;font:600 20px Fredoka;border-top:1px solid var(--line);padding-top:10px}
+.flag{background:rgba(255,122,102,.08);border:1px solid rgba(255,122,102,.35);border-radius:12px;padding:9px 11px;font-size:13px}
+.flag b{color:var(--red)}
+.flag q{color:var(--mute)}
+audio{width:100%}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(7,9,7,.96) 60%,rgba(7,9,7,0))}
+#go{font:600 21px Fredoka,sans-serif;color:#0a0d0a;background:var(--yel);border:0;border-radius:999px;padding:13px 40px;box-shadow:0 10px 34px rgba(255,210,63,.28)}
+#go.end{background:#3a1d14;color:#ffd0c6;box-shadow:none;border:1px solid #a2483a}
+.dk{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;min-height:50px;font-weight:600;display:flex;align-items:center;gap:7px}
+.dk svg{width:19px;height:19px}
+.dk[aria-pressed=true]{background:rgba(24,200,98,.16);border-color:rgba(24,200,98,.55);color:var(--grn2)}
+.dk[disabled]{opacity:.4;cursor:default}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#16301f;border:1px solid rgba(24,200,98,.5);color:var(--grn2);padding:9px 16px;border-radius:999px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+#toast.err{background:#3a1d14;border-color:#a2483a;color:#ffd0c6}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}.panel{position:static;height:auto;min-height:0;max-height:none}.view{max-height:none}#vNotes .log{max-height:340px;overflow:auto}}
+@media(orientation:portrait) and (min-width:700px){.layout{grid-template-columns:minmax(0,1fr)}.panel{position:static;height:calc(100vh - 860px);min-height:420px}.av,#camBox{width:min(120px,50%)}}
+@media(max-width:560px){#timer{display:none}body.live #timer{display:inline}body.live #status{display:none}h1{font-size:23px}.logo{width:36px;height:36px;font-size:22px;border-radius:11px}header{gap:8px}.team{gap:8px}.card{padding:9px 6px 10px;border-radius:18px}.card .tag{display:none}.card .mic{width:32px;height:32px;top:6px;right:6px}.card .mic svg{width:15px;height:15px}.card p{display:none}.av,#camBox{width:62%;margin:12px 0 6px}.card h2{font-size:15px}.dk .lbl{display:none}.dk{padding:0 14px}#go{padding:12px 26px;font-size:18px}.hright .ghost{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<canvas id="stars"></canvas>
-<div class="wrap">
+<canvas id="snow"></canvas>
+<div class="app">
   <header>
-    <span class="brand">P<i></i></span><h1>PMotion Team</h1>
+    <span class="logo">P<i></i></span><h1>PMotion Team</h1>
     <span class="pill" id="status">Not started</span>
-    <button id="install">Install app</button>
-    <span class="timer" id="timer">00:00</span>
+    <div class="hright"><button class="ghost" id="install" hidden>Install app</button><a class="ghost" id="apk" href="https://raw.githubusercontent.com/paywand395/QuizForge/pdiv-studio/pmotion/PMotion-Team.apk" hidden style="text-decoration:none">Android app</a><span class="pill" id="timer">00:00</span></div>
   </header>
-  <main class="grid" id="grid"></main>
-  <div class="foot">
-    <p>Press <b>Start meeting</b> and allow the microphone. Then just talk, you're the boss.</p>
-    <button id="go">Start meeting</button>
-    <div class="err" id="err"></div>
+  <div class="layout">
+    <main class="team" id="team"></main>
+    <aside class="panel">
+      <nav class="tabs" role="tablist" id="tabs"></nav>
+      <section class="view" id="vNotes">
+        <div class="log" id="log"><div class="sys">Everything said in the meeting shows up here. Claude reads every meeting afterwards: just tell Claude "we had a meeting".</div></div>
+      </section>
+      <section class="view" id="vBrief">
+        <div class="btnrow"><button class="b y" id="wrap" disabled>Wrap up: read the brief</button><button class="b" id="copyBrief" disabled>Copy brief</button></div>
+        <pre class="brief" id="brief">No brief yet. Tap "Wrap up" near the end of a meeting and the Director reads it out. It lands here.</pre>
+        <div class="hint">Past briefs on this device:</div><div id="pastBriefs" class="btnrow"></div>
+      </section>
+      <section class="view" id="vBoard">
+        <div class="btnrow" id="pens"></div>
+        <div class="boardwrap"><canvas id="board" width="1200" height="900"></canvas></div>
+        <div class="btnrow"><button class="b" id="undo">Undo</button><button class="b" id="clear">Clear</button><button class="b g" id="showBoard">Show the team</button></div>
+        <div class="hint">Sketch a layout, a camera path or a frame. "Show the team" sends it into the meeting so they can react, and it stays in the meeting for Claude.</div>
+      </section>
+      <section class="view" id="vFiles">
+        <div class="drop" id="drop"><label for="fileIn">Add files</label> or drop them here<br><span class="hint">Images, PDFs and text go to the team. Audio goes to the Music tab.</span><input type="file" id="fileIn" multiple accept="image/*,application/pdf,text/*,.txt,.md,.csv,.json,audio/*" hidden></div>
+        <div id="files" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div class="hint" id="fileCount"></div>
+      </section>
+      <section class="view" id="vMusic">
+        <div class="drop"><label for="musicIn">Add your track</label><br><span class="hint">Music is your call. The team gets its name, length and tempo.</span><input type="file" id="musicIn" accept="audio/*" hidden></div>
+        <div id="trackInfo" class="hint"></div>
+        <audio id="player" controls hidden></audio>
+        <div class="hint">Wear headphones when you play it during a meeting, so the team still hears you clearly.</div>
+      </section>
+      <section class="view" id="vCredits">
+        <div class="hint">Higgsfield credit estimator. Rates are Higgsfield quotes for its default models (9 Dec 2026); edit them if prices change.</div>
+        <div id="crows" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div class="total"><span>Total</span><span id="ctotal">0</span></div>
+        <label class="hint" for="balance">Your balance (credits)</label><input type="number" id="balance" min="0" inputmode="decimal" placeholder="e.g. 120">
+        <div id="left" class="hint"></div>
+        <button class="b g" id="sendCredits" disabled>Tell Gen the budget</button>
+      </section>
+      <section class="view" id="vBrand">
+        <div class="hint">The brand checker scans everything said and flags anything that may break a KJ or Weltrade rule. Brand decides if it's a real problem.</div>
+        <div id="flags" style="display:flex;flex-direction:column;gap:8px"><div class="hint">No flags yet.</div></div>
+      </section>
+    </aside>
   </div>
 </div>
+<div class="dock">
+  <button class="dk" id="camBtn" aria-pressed="false" title="Camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><span class="lbl">Camera</span></button>
+  <button class="dk" id="snapBtn" disabled title="Show the team your camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="4"/><path d="M4 8h3l2-3h6l2 3h3v11H4z"/></svg><span class="lbl">Show me</span></button>
+  <button id="go">Start meeting</button>
+  <button class="dk" id="talkBtn" disabled title="Let the team talk it over"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h11v8H8l-4 3zM10 16h6l4 3v-8h-3"/></svg><span class="lbl">Talk it over</span></button>
+</div>
+<div id="toast" role="status"></div>
 
 <script type="module">
-const SDK = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.39.2/+esm"; let Conversation = null;
+{
+const SDK = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.39.2/+esm";
 const AGENT = "agent_1101m9djmxtwe19ryc9y18s6e59s";
-const SKIN = "#e9b48c", SKIN2 = "#c98b62", INK = "#2b1d16";
-const face = (s = SKIN) => `<circle cx="60" cy="56" r="22" fill="${s}"/><circle cx="52" cy="56" r="2.6" fill="${INK}"/><circle cx="68" cy="56" r="2.6" fill="${INK}"/><path d="M52 65q8 6 16 0" stroke="${INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+const VOICES = { uul2KsESjcZ9vnXYlxbZ: "Director", bIHbv24MWmeRgasZH58o: "Motion", ufIE5LzEQaxC6o6nZyLw: "Gen", gwrS2WAgS7ryu6j7RpXm: "Copy", iP95p4xoKVk53GoZ742B: "Voice", t8y5ZpQGURUmqWYxUkqJ: "Sound", CwhRBWXzGAHq8TQ4Fs17: "Music", "2ba36KDojhKKf7KPRCUL": "Brand" };
+const TAGS = ["Motion", "Gen", "Copy", "Voice", "Sound", "Music", "Brand"];
+const TEAM = [
+  ["Director", "Runs the meeting · story"], ["Motion", "Camera, 3D, transitions"], ["Gen", "Higgsfield shots & credits"],
+  ["Copy", "On-screen text & lines"], ["Voice", "Kurdish & Arabic voiceover", 1], ["Sound", "SFX that hit the motion"],
+  ["Music", "Works with your track", 1], ["Brand", "KJ rules & facts check"]];
+const $ = id => document.getElementById(id);
+const LS = { get(k, d) { try { const v = localStorage.getItem("pm:" + k); return v == null ? d : JSON.parse(v) } catch (_) { return d } }, set(k, v) { try { localStorage.setItem("pm:" + k, JSON.stringify(v)) } catch (_) {} } };
+let toastT;
+const toast = (m, err) => { const t = $("toast"); t.textContent = m; t.classList.toggle("err", !!err); t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 3200) };
+
+/* ---------- avatars ---------- */
+const SK = "#e9b48c", SK2 = "#c98b62", INK = "#2b1d16";
+const face = (s = SK) => `<circle cx="60" cy="56" r="22" fill="${s}"/><circle cx="52" cy="56" r="2.6" fill="${INK}"/><circle cx="68" cy="56" r="2.6" fill="${INK}"/><path d="M52 65q8 6 16 0" stroke="${INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
 const body = c => `<path d="M26 112q4-30 34-30t34 30z" fill="${c}"/>`;
 const AV = {
-  Director: { bg: "#14301f", svg: body("#18c862") + face() + `<path d="M38 50q2-22 22-22t22 22q-6-10-22-10t-22 10z" fill="${INK}"/><rect x="72" y="74" width="26" height="18" rx="2" fill="#f3e9df"/><path d="M72 74l4-7h26l-4 7z" fill="#2b2b2b"/><path d="M80 67l-3 7M88 67l-3 7M96 67l-3 7" stroke="#f3e9df" stroke-width="2"/>` },
-  Motion: { bg: "#1c2a14", svg: body("#ffd23f") + face() + `<path d="M36 50q0-24 24-24t24 24z" fill="#0f8a43"/><rect x="34" y="46" width="56" height="7" rx="3.5" fill="#0f8a43"/><rect x="60" y="42" width="34" height="7" rx="3.5" fill="#0b6b33"/><g transform="translate(92 86) rotate(45)"><rect x="-8" y="-8" width="16" height="16" rx="2" fill="#ffd36b"/></g>` },
-  Gen: { bg: "#2b2a10", svg: body("#e0659a") + face(SKIN2) + `<path d="M37 54q-4-28 23-28t23 28q-3-14-23-14t-23 14z" fill="#3b2418"/><path d="M37 54q-6 18 2 30M83 54q6 18-2 30" stroke="#3b2418" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M96 70l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff3b0"/><path d="M84 92l3 6 6 2-6 2-3 6-3-6-6-2 6-2z" fill="#ffd36b"/>` },
-  Copy: { bg: "#123524", svg: body("#f2b84b") + face() + `<path d="M36 52q2-26 24-26t24 26q-8-12-24-12t-24 12z" fill="#7a4b2a"/><rect x="78" y="34" width="30" height="6" rx="3" transform="rotate(-35 78 34)" fill="#ffd36b"/><path d="M79 52l-5 4 2-6z" fill="${INK}"/>` },
-  Sound: { bg: "#18221a", svg: body("#2a3a2c") + face(SKIN2) + `<path d="M36 52q2-26 24-26t24 26" fill="none" stroke="#e5804f" stroke-width="7"/><rect x="30" y="48" width="12" height="20" rx="5" fill="#e5804f"/><rect x="78" y="48" width="12" height="20" rx="5" fill="#e5804f"/><path d="M38 40q4-12 22-12t22 12q-8-6-22-6t-22 6z" fill="${INK}"/>` },
-  Brand: { bg: "#24301a", svg: body("#7fcf8a") + face() + `<path d="M38 46q4-20 22-20t22 20q-6-8-22-8t-22 8z" fill="#9a9a9a"/><circle cx="51" cy="56" r="7" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="69" cy="56" r="7" fill="none" stroke="${INK}" stroke-width="3"/><path d="M58 56h4" stroke="${INK}" stroke-width="3"/><path d="M84 78h20v12q0 10-10 14q-10-4-10-14z" fill="#f3e9df"/><path d="M89 89l4 4 7-8" stroke="#3f9a52" stroke-width="3" fill="none" stroke-linecap="round"/>` },
-  Boss: { bg: "#2a2a12", svg: body("#f3f0ea") + face(SKIN2) + `<path d="M38 50q2-22 22-22t22 22q-6-10-22-10t-22 10z" fill="${INK}"/><path d="M40 30l6-14 7 10 7-12 7 12 7-10 6 14z" fill="#ffc93c"/>` }
+  Director: ["#14301f", body("#18c862") + face() + `<path d="M38 50q2-22 22-22t22 22q-6-10-22-10t-22 10z" fill="${INK}"/><rect x="72" y="74" width="26" height="18" rx="2" fill="#f3e9df"/><path d="M72 74l4-7h26l-4 7z" fill="#2b2b2b"/><path d="M80 67l-3 7M88 67l-3 7M96 67l-3 7" stroke="#f3e9df" stroke-width="2"/>`],
+  Motion: ["#1c2a14", body("#ffd23f") + face() + `<path d="M36 50q0-24 24-24t24 24z" fill="#0f8a43"/><rect x="34" y="46" width="56" height="7" rx="3.5" fill="#0f8a43"/><rect x="60" y="42" width="34" height="7" rx="3.5" fill="#0b6b33"/><g transform="translate(92 86) rotate(45)"><rect x="-8" y="-8" width="16" height="16" rx="2" fill="#ffd36b"/></g>`],
+  Gen: ["#2b2a10", body("#e0659a") + face(SK2) + `<path d="M37 54q-4-28 23-28t23 28q-3-14-23-14t-23 14z" fill="#3b2418"/><path d="M37 54q-6 18 2 30M83 54q6 18-2 30" stroke="#3b2418" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M96 70l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff3b0"/><path d="M84 92l3 6 6 2-6 2-3 6-3-6-6-2 6-2z" fill="#ffd36b"/>`],
+  Copy: ["#123524", body("#f2b84b") + face() + `<path d="M36 52q2-26 24-26t24 26q-8-12-24-12t-24 12z" fill="#7a4b2a"/><rect x="78" y="34" width="30" height="6" rx="3" transform="rotate(-35 78 34)" fill="#ffd36b"/>`],
+  Voice: ["#16261b", body("#3fb3a0") + face(SK2) + `<path d="M38 48q2-22 22-22t22 22q-6-9-22-9t-22 9z" fill="${INK}"/><rect x="84" y="62" width="11" height="20" rx="5.5" fill="#cfd8d2"/><path d="M80 74q0 10 9.5 10t9.5-10M89.5 84v8" stroke="#cfd8d2" stroke-width="2.5" fill="none"/><path d="M14 30h20v12h-12l-5 5v-5h-3z" fill="#ffd23f"/><path d="M19 36h10" stroke="#0a0d0a" stroke-width="2"/>`],
+  Sound: ["#18221a", body("#2a3a2c") + face(SK2) + `<path d="M36 52q2-26 24-26t24 26" fill="none" stroke="#18c862" stroke-width="7"/><rect x="30" y="48" width="12" height="20" rx="5" fill="#18c862"/><rect x="78" y="48" width="12" height="20" rx="5" fill="#18c862"/><path d="M38 40q4-12 22-12t22 12q-8-6-22-6t-22 6z" fill="${INK}"/>`],
+  Music: ["#262a12", body("#8a6dd8") + face() + `<path d="M38 50q0-22 22-22t22 22q-4-6-22-6t-22 6z" fill="#5a3a22"/><path d="M92 62v22" stroke="#ffd23f" stroke-width="3"/><path d="M92 62q8 2 10 8" stroke="#ffd23f" stroke-width="3" fill="none"/><ellipse cx="88" cy="85" rx="5" ry="4" fill="#ffd23f"/>`],
+  Brand: ["#24301a", body("#7fcf8a") + face() + `<path d="M38 46q4-20 22-20t22 20q-6-8-22-8t-22 8z" fill="#9a9a9a"/><circle cx="51" cy="56" r="7" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="69" cy="56" r="7" fill="none" stroke="${INK}" stroke-width="3"/><path d="M58 56h4" stroke="${INK}" stroke-width="3"/><path d="M84 78h20v12q0 10-10 14q-10-4-10-14z" fill="#f3e9df"/><path d="M89 89l4 4 7-8" stroke="#3f9a52" stroke-width="3" fill="none" stroke-linecap="round"/>`],
+  Boss: ["#2a2a12", body("#f3f0ea") + face(SK2) + `<path d="M38 50q2-22 22-22t22 22q-6-10-22-10t-22 10z" fill="${INK}"/><path d="M40 30l6-14 7 10 7-12 7 12 7-10 6 14z" fill="#ffc93c"/>`]
 };
-const TEAM = [
-  ["Director", "Runs the meeting · story"],
-  ["Motion", "Camera, 3D, transitions"],
-  ["Gen", "Higgsfield shots & prompts"],
-  ["Copy", "Text & voiceover lines"],
-  ["Sound", "SFX that hit the motion"],
-  ["Brand", "KJ rules & facts check"],
-];
+const avatar = n => `<svg class="av" viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="c${n}"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#c${n})"><circle cx="60" cy="60" r="60" fill="${AV[n][0]}"/>${AV[n][1]}</g></svg>`;
 const micI = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
-const micOff = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 9V6a3 3 0 0 1 6 0v5M15 14a3 3 0 0 1-6-1M5 11a7 7 0 0 0 11 5.7M19 11a7 7 0 0 1-.6 2.8M12 18v3M3 3l18 18"/></svg>`;
-const avatar = n => `<svg class="av" viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="c${n}"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#c${n})"><circle cx="60" cy="60" r="60" fill="${AV[n].bg}"/>${AV[n].svg}</g></svg>`;
-const grid = document.getElementById("grid");
-grid.innerHTML = TEAM.map(([n, r]) => `<section class="card" id="k-${n}"><span class="tag">AI teammate</span><button class="mic" data-n="${n}" aria-label="Mute ${n}">${micI}</button>${avatar(n)}<h2>${n}</h2><p>${r}</p></section>`).join("")
-  + `<section class="card notes" id="k-Notes"><span class="tag">Meeting notes</span><div class="log" id="log"><div>The brief appears here as the team talks. Claude reads every meeting afterwards: just tell Claude you had one.</div></div></section>`
-  + `<section class="card" id="k-Boss"><span class="tag">Your mic</span><button class="mic" id="bossMic" aria-label="Mute your mic">${micI}</button>${avatar("Boss")}<h2>Boss</h2><p>You</p></section>`;
+const micOff = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 9V6a3 3 0 0 1 6 0v5M15 14a3 3 0 0 1-6-1M5 11a7 7 0 0 0 11 5.7M12 18v3M3 3l18 18"/></svg>`;
+$("team").innerHTML = TEAM.map(([n, r, nw]) => `<section class="card${nw ? " new" : ""}" id="k-${n}"><span class="tag">AI teammate</span><button class="mic" data-n="${n}" aria-label="Mute ${n}">${micI}</button>${avatar(n)}<h2>${n}</h2><p>${r}</p></section>`).join("")
+  + `<section class="card boss" id="k-Boss"><span class="tag">You</span><button class="mic" id="bossMic" aria-label="Mute your mic">${micI}</button>${avatar("Boss")}<div id="camBox"><video id="cam" playsinline muted autoplay></video></div><h2>Boss</h2><p>Your mic</p></section>`;
 
-/* ---- state ---- */
-let conv = null, t0 = 0, tick = null, muted = new Set(), bossMuted = false, plan = [], planStart = 0, mode = "listening";
-const $ = id => document.getElementById(id);
-const setStatus = (s, live) => { $("status").textContent = s; $("status").classList.toggle("live", !!live) };
-const logLine = (who, text) => { const d = document.createElement("div"); const b = document.createElement("b"); b.textContent = who + ": "; d.append(b, document.createTextNode(text)); $("log").append(d); $("log").scrollTop = 1e9 };
+/* ---------- tabs ---------- */
+const TABS = [["vNotes", "Notes"], ["vBrief", "Brief"], ["vBoard", "Board"], ["vFiles", "Files"], ["vMusic", "Music"], ["vCredits", "Credits"], ["vBrand", "Brand"]];
+$("tabs").innerHTML = TABS.map(([v, l]) => `<button role="tab" data-v="${v}" id="t-${v}" aria-selected="false">${l}<span class="dot" hidden></span></button>`).join("");
+function showTab(v) { TABS.forEach(([x]) => { $(x).classList.toggle("on", x === v); $("t-" + x).setAttribute("aria-selected", x === v) }); if (v === "vBrand") badge(0); LS.set("tab", v); if (v === "vBoard") sizeBoard() }
+$("tabs").onclick = e => { const b = e.target.closest("button[data-v]"); if (b) showTab(b.dataset.v) };
+showTab(LS.get("tab", "vNotes"));
+function badge(n) { const d = $("t-vBrand").querySelector(".dot"); d.hidden = !n; d.textContent = n }
 
+/* ---------- state ---------- */
+let Conversation = null, conv = null, t0 = 0, tick = null, mode = "listening", bossMuted = false, lastSpeakerAt = 0, plan = [], planStart = 0, filesUsed = 0, wakeLock = null;
+const muted = new Set();
+const FILE_LIMIT = 30;
+const live = () => !!conv;
+function setLive(on) { ["snapBtn", "talkBtn", "wrap", "sendCredits"].forEach(id => $(id).disabled = !on || (id === "snapBtn" && !camStream)) }
+const send = { ctx(t) { if (conv) try { conv.sendContextualUpdate(t) } catch (_) {} }, user(t) { if (conv) try { conv.sendUserMessage(t) } catch (_) {} } };
+async function sendImage(blob, label) {
+  if (!conv) { toast("Start the meeting first.", 1); return false }
+  if (filesUsed >= FILE_LIMIT) { toast("This meeting has used all " + FILE_LIMIT + " uploads.", 1); return false }
+  try { const { fileId } = await conv.uploadFile(blob); conv.sendMultimodalMessage({ text: label, fileIds: [fileId] }); filesUsed++; updCount(); return true }
+  catch (e) { toast("Couldn't send it: " + (e && e.message || e), 1); return false }
+}
+function updCount() { $("fileCount").textContent = conv ? `${filesUsed} of ${FILE_LIMIT} uploads used this meeting (camera, board and files share them).` : "" }
+
+/* ---------- log + speaker ---------- */
+function logLine(who, text, cls) { const d = document.createElement("div"); if (cls) d.className = cls; const b = document.createElement("b"); b.textContent = who + ": "; d.append(b, document.createTextNode(text)); $("log").append(d); $("log").scrollTop = 1e9; const n = $("vNotes"); n.scrollTop = 1e9 }
+function sysLine(t) { const d = document.createElement("div"); d.className = "sys"; d.textContent = t; $("log").append(d) }
 function segments(msg) {
-  const out = []; let last = 0; const re = /<(Motion|Gen|Copy|Sound|Brand)>([\s\S]*?)<\/\1>/g; let m;
+  const out = []; let last = 0, m; const re = new RegExp(`<(${TAGS.join("|")})>([\\s\\S]*?)<\\/\\1>`, "g");
   while ((m = re.exec(msg))) { const pre = msg.slice(last, m.index).trim(); if (pre) out.push(["Director", pre]); out.push([m[1], m[2].trim()]); last = re.lastIndex }
   const tail = msg.slice(last).trim(); if (tail) out.push(["Director", tail]);
-  return out.filter(s => s[1]);
+  return out.filter(s => s[1]).map(([n, t]) => [n, t.replace(/<\/?[A-Za-z]+>/g, "")]);
 }
 function talking(n) { document.querySelectorAll(".card").forEach(c => c.classList.toggle("talking", c.id === "k-" + n)) }
 
-/* ---- per-teammate mute ---- */
-grid.addEventListener("click", e => {
+/* ---------- mute ---------- */
+$("team").addEventListener("click", e => {
   const b = e.target.closest(".mic[data-n]"); if (!b) return;
-  const n = b.dataset.n, on = !muted.has(n);
-  on ? muted.add(n) : muted.delete(n);
+  const n = b.dataset.n, on = !muted.has(n); on ? muted.add(n) : muted.delete(n);
   $("k-" + n).classList.toggle("muted", on); b.innerHTML = on ? micOff : micI; b.setAttribute("aria-label", (on ? "Unmute " : "Mute ") + n);
-  if (conv) { try { conv.sendContextualUpdate(`${on ? "MUTED" : "UNMUTED"}: ${n}. Currently muted: ${[...muted].join(", ") || "nobody"}.`) } catch (_) {} }
+  send.ctx(`${on ? "MUTED" : "UNMUTED"}: ${n}. Currently muted: ${[...muted].join(", ") || "nobody"}.`);
 });
-$("bossMic").onclick = () => {
-  bossMuted = !bossMuted; $("k-Boss").classList.toggle("muted", bossMuted); $("bossMic").innerHTML = bossMuted ? micOff : micI;
-  if (conv) { try { conv.setMicMuted(bossMuted) } catch (_) {} }
-};
+$("bossMic").onclick = () => { bossMuted = !bossMuted; $("k-Boss").classList.toggle("muted", bossMuted); $("bossMic").innerHTML = bossMuted ? micOff : micI; if (conv) try { conv.setMicMuted(bossMuted) } catch (_) {} };
 
-/* ---- start / end ---- */
+/* ---------- meeting ---------- */
 $("go").onclick = async () => {
-  $("err").textContent = "";
   if (conv) { $("go").disabled = true; try { await conv.endSession() } catch (_) {} return }
   $("go").disabled = true; setStatus("Connecting…");
   try {
@@ -143,57 +254,227 @@ $("go").onclick = async () => {
     conv = await Conversation.startSession({
       agentId: AGENT, connectionType: "webrtc",
       onConnect: () => {
-        setStatus("Live", true); $("go").disabled = false; $("go").textContent = "End meeting"; $("go").classList.add("end");
-        t0 = Date.now(); tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $("timer").textContent = String(s / 60 | 0).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0") }, 500);
-        if (muted.size) conv.sendContextualUpdate(`MUTED: ${[...muted].join(", ")}.`);
+        setStatus("Live", 1); $("go").disabled = false; $("go").textContent = "End meeting"; $("go").classList.add("end");
+        t0 = Date.now(); filesUsed = 0; updCount(); setLive(true); sysLine("Meeting started " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+        tick = setInterval(() => { const s = (Date.now() - t0) / 1000 | 0; $("timer").textContent = String(s / 60 | 0).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0") }, 500);
+        if (muted.size) send.ctx(`MUTED: ${[...muted].join(", ")}.`);
         if (bossMuted) conv.setMicMuted(true);
+        if (track) send.ctx(track);
+        if (camStream) { send.ctx("CAMERA ON: the boss's camera is on."); setTimeout(snap, 2500) }
+        flushQueue(); keepAwake(true);
       },
       onDisconnect: () => {
-        conv = null; clearInterval(tick); talking(null); setStatus("Ended"); $("go").disabled = false; $("go").textContent = "Start meeting"; $("go").classList.remove("end");
+        const id = conv && conv.getId ? (() => { try { return conv.getId() } catch (_) { return "" } })() : "";
+        const dur = $("timer").textContent; conv = null; clearInterval(tick); talking(null); setLive(false); keepAwake(false);
+        setStatus("Ended"); $("go").disabled = false; $("go").textContent = "Start meeting"; $("go").classList.remove("end");
+        sysLine(`Meeting ended (${dur}). Tell Claude "we had a meeting".`);
+        const hist = LS.get("meetings", []); hist.unshift({ id, at: Date.now(), dur }); LS.set("meetings", hist.slice(0, 30)); updCount();
       },
-      onError: m => { $("err").textContent = String(m || "Something went wrong.") },
+      onError: m => toast(String(m || "Something went wrong."), 1),
       onModeChange: ({ mode: m }) => { mode = m; if (m === "speaking") planStart = performance.now(); else talking(null) },
+      onAgentSpeakerChange: id => { lastSpeakerAt = performance.now(); talking(VOICES[id] || "Director") },
       onMessage: ({ message, source, role }) => {
-        const ai = (role || source) === "agent" || source === "ai";
-        if (!ai) { logLine("Boss", message); return }
+        const ai = role === "agent" || source === "ai";
+        if (!ai) { logLine("Boss", message, "me"); scan(message, "Boss"); return }
         plan = segments(message); planStart = performance.now();
         plan.forEach(([n, t]) => logLine(n, t));
+        const full = plan.map(([n, t]) => t).join("\n");
+        scan(full, "Team");
+        if (/\bBRIEF\b/i.test(message) && /\bSCENES?\b/i.test(message)) saveBrief(plan);
       },
     });
   } catch (e) {
     conv = null; setStatus("Not started"); $("go").disabled = false;
-    $("err").textContent = e && e.name === "NotAllowedError" ? "Allow the microphone, then press Start meeting again." : "Couldn't connect: " + (e && e.message || e);
+    toast(e && e.name === "NotAllowedError" ? "Allow the microphone, then tap Start meeting again." : "Couldn't connect: " + (e && e.message || e), 1);
   }
 };
+function setStatus(s, on) { $("status").textContent = s; $("status").classList.toggle("live", !!on); document.body.classList.toggle("live", !!on) }
+async function keepAwake(on) { try { if (on && "wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); else if (wakeLock) { await wakeLock.release(); wakeLock = null } } catch (_) {} }
+$("talkBtn").onclick = () => send.user("Talk it over between yourselves for a bit, then sum up for me.");
+$("wrap").onclick = () => { send.user("Wrap it up: read the brief."); showTab("vBrief"); toast("The Director is reading the brief.") };
 
-/* ---- who's talking + voice glow ---- */
-function frame() {
-  if (conv && mode === "speaking" && plan.length) {
-    const el = (performance.now() - planStart) / 1000; let acc = 0, who = plan[plan.length - 1][0];
-    for (const [n, t] of plan) { acc += Math.max(0.8, t.length / 15); if (el < acc) { who = n; break } }
-    talking(who);
-    let v = 0; try { v = conv.getOutputVolume() } catch (_) {}
-    const a = document.querySelector(".card.talking .av"); if (a) a.style.transform = `scale(${1 + Math.min(v, 1) * 0.12})`;
-  } else if (conv && mode === "listening" && !bossMuted) {
-    let v = 0; try { v = conv.getInputVolume() } catch (_) {}
-    $("k-Boss").classList.toggle("talking", v > 0.08);
+/* ---------- brief ---------- */
+function briefText(p) { return p.map(([n, t]) => (n === "Director" ? "" : n + ": ") + t).join("\n").replace(/(SCENES|VOICEOVER|MUSIC|HIGGSFIELD|BRAND CHECK)\s*:/g, "\n$1:") }
+function saveBrief(p) {
+  const txt = briefText(p); $("brief").textContent = txt; $("copyBrief").disabled = false;
+  const past = LS.get("briefs", []); past.unshift({ at: Date.now(), txt }); LS.set("briefs", past.slice(0, 12)); renderPast(); toast("Brief saved in the Brief tab.");
+}
+function renderPast() { const past = LS.get("briefs", []); $("pastBriefs").innerHTML = past.length ? past.map((b, i) => `<button class="b" data-i="${i}">${new Date(b.at).toLocaleDateString([], { month: "short", day: "numeric" })} ${new Date(b.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</button>`).join("") : `<span class="hint">None yet.</span>` }
+$("pastBriefs").onclick = e => { const b = e.target.closest("[data-i]"); if (!b) return; $("brief").textContent = LS.get("briefs", [])[+b.dataset.i].txt; $("copyBrief").disabled = false };
+$("copyBrief").onclick = async () => { try { await navigator.clipboard.writeText($("brief").textContent); toast("Brief copied.") } catch (_) { toast("Copy didn't work here: select the text instead.", 1) } };
+renderPast();
+
+/* ---------- camera ---------- */
+let camStream = null;
+$("camBtn").onclick = async () => {
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; $("k-Boss").classList.remove("cam"); $("camBtn").setAttribute("aria-pressed", "false"); setLive(live()); send.ctx("CAMERA OFF."); return }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 720 } } });
+    $("cam").srcObject = camStream; $("k-Boss").classList.add("cam"); $("camBtn").setAttribute("aria-pressed", "true"); setLive(live());
+    if (live()) { send.ctx("CAMERA ON: the boss's camera is on."); setTimeout(snap, 1500) }
+  } catch (e) { camStream = null; toast("Camera blocked: allow it in your browser or app settings.", 1) }
+};
+async function snap() {
+  if (!camStream || !conv) return;
+  const v = $("cam"), w = 640, h = Math.round(w * (v.videoHeight || 480) / (v.videoWidth || 640));
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.translate(w, 0); x.scale(-1, 1); x.drawImage(v, 0, 0, w, h);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .82));
+  if (blob && await sendImage(blob, "CAMERA SNAPSHOT: a photo of the boss from his camera, taken just now.")) { sysLine("You showed the team your camera."); toast("The team can see you now.") }
+}
+$("snapBtn").onclick = snap;
+
+/* ---------- whiteboard ---------- */
+const bd = $("board"), bx = bd.getContext("2d"); let strokes = LS.get("board", []), cur = null, pen = { c: "#ffffff", w: 6 };
+const PENS = [["#ffffff", "White"], ["#18c862", "Green"], ["#ffd23f", "Yellow"], ["#ff7a66", "Red"], ["eraser", "Eraser"]];
+$("pens").innerHTML = PENS.map(([c, l], i) => c === "eraser" ? `<button class="b" data-c="eraser" aria-pressed="false">Eraser</button>` : `<button class="sw" data-c="${c}" aria-label="${l}" aria-pressed="${i === 0}" style="background:${c}"></button>`).join("") + `<button class="b" id="thick">Thick</button>`;
+$("pens").onclick = e => { const b = e.target.closest("[data-c]"); if (b) { pen.c = b.dataset.c; $("pens").querySelectorAll("[data-c]").forEach(x => x.setAttribute("aria-pressed", x === b)) } if (e.target.id === "thick") { pen.w = pen.w === 6 ? 14 : 6; e.target.textContent = pen.w === 6 ? "Thick" : "Thin" } };
+function sizeBoard() { draw() }
+function draw() {
+  bx.fillStyle = "#0b100b"; bx.fillRect(0, 0, 1200, 900);
+  bx.strokeStyle = "rgba(120,255,160,.07)"; bx.lineWidth = 1; for (let x = 0; x <= 1200; x += 60) { bx.beginPath(); bx.moveTo(x, 0); bx.lineTo(x, 900); bx.stroke() } for (let y = 0; y <= 900; y += 60) { bx.beginPath(); bx.moveTo(0, y); bx.lineTo(1200, y); bx.stroke() }
+  for (const s of strokes) { bx.strokeStyle = s.c === "eraser" ? "#0b100b" : s.c; bx.lineWidth = s.c === "eraser" ? 40 : s.w; bx.lineCap = bx.lineJoin = "round"; bx.beginPath(); s.p.forEach(([x, y], i) => i ? bx.lineTo(x, y) : bx.moveTo(x, y)); if (s.p.length === 1) bx.lineTo(s.p[0][0] + .1, s.p[0][1]); bx.stroke() }
+}
+const pt = e => { const r = bd.getBoundingClientRect(); return [(e.clientX - r.left) * 1200 / r.width, (e.clientY - r.top) * 900 / r.height] };
+bd.addEventListener("pointerdown", e => { bd.setPointerCapture(e.pointerId); cur = { c: pen.c, w: pen.w * (e.pointerType === "pen" ? Math.max(.4, e.pressure * 1.6) : 1), p: [pt(e)] }; strokes.push(cur); draw() });
+bd.addEventListener("pointermove", e => { if (!cur) return; cur.p.push(pt(e)); draw() });
+const endStroke = () => { if (cur) { cur = null; LS.set("board", strokes.slice(-400)) } };
+bd.addEventListener("pointerup", endStroke); bd.addEventListener("pointercancel", endStroke);
+$("undo").onclick = () => { strokes.pop(); draw(); LS.set("board", strokes) };
+$("clear").onclick = () => { if (!strokes.length) return; strokes = []; draw(); LS.set("board", strokes); toast("Board cleared.") };
+$("showBoard").onclick = async () => {
+  if (!strokes.length) { toast("Draw something first.", 1); return }
+  const c = document.createElement("canvas"); c.width = 800; c.height = 600; c.getContext("2d").drawImage(bd, 0, 0, 800, 600);
+  const blob = await new Promise(r => c.toBlob(r, "image/png"));
+  if (await sendImage(blob, "WHITEBOARD: the boss's sketch, just now. React to what is actually drawn.")) { sysLine("You showed the team the board."); toast("The team sees your sketch.") }
+};
+draw();
+
+/* ---------- files ---------- */
+const queue = []; const fileList = [];
+function renderFiles() {
+  $("files").innerHTML = ""; fileList.forEach(f => { const d = document.createElement("div"); d.className = "item"; if (f.thumb) { const i = document.createElement("img"); i.src = f.thumb; i.alt = ""; d.append(i) } const n = document.createElement("span"); n.className = "nm"; n.textContent = f.name; const s = document.createElement("span"); s.className = "st"; s.textContent = f.state; d.append(n, s); $("files").append(d) });
+}
+async function addFiles(list) {
+  for (const f of list) {
+    if (f.type.startsWith("audio/")) { loadTrack(f); showTab("vMusic"); continue }
+    const rec = { name: f.name, file: f, state: "waiting for meeting", thumb: f.type.startsWith("image/") ? URL.createObjectURL(f) : "" };
+    if (f.size > 20e6) { rec.state = "too big (20 MB max)"; fileList.unshift(rec); continue }
+    fileList.unshift(rec); queue.push(rec);
   }
+  renderFiles(); flushQueue();
+}
+async function flushQueue() {
+  if (!conv) return;
+  while (queue.length) {
+    const r = queue.shift(); r.state = "sending…"; renderFiles();
+    const f = r.file, kind = f.type || "";
+    let ok = false;
+    if (kind.startsWith("image/") || kind === "application/pdf") ok = await sendImage(f, `ATTACHMENT: the boss shared "${f.name}". Use what is in it.`);
+    else { try { const t = (await f.text()).slice(0, 6000); send.ctx(`ATTACHMENT (text) "${f.name}":\n${t}`); send.user(`I just shared "${f.name}" with you.`); ok = true } catch (_) {} }
+    r.state = ok ? "sent to the team" : "not sent"; renderFiles(); if (ok) sysLine(`You shared ${f.name}.`);
+  }
+}
+$("fileIn").onchange = e => { addFiles([...e.target.files]); e.target.value = "" };
+const drop = $("drop");
+["dragover", "dragenter"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.style.borderColor = "#18c862" }));
+["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.style.borderColor = "" }));
+drop.addEventListener("drop", e => addFiles([...e.dataTransfer.files]));
+
+/* ---------- music ---------- */
+let track = "";
+async function loadTrack(f) {
+  const p = $("player"); p.src = URL.createObjectURL(f); p.hidden = false; $("trackInfo").textContent = `Reading "${f.name}"…`;
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)(); const buf = await ac.decodeAudioData(await f.arrayBuffer()); ac.close && ac.close();
+    const dur = buf.duration, bpm = tempo(buf), mm = `${dur / 60 | 0}:${String(Math.round(dur % 60)).padStart(2, "0")}`;
+    $("trackInfo").textContent = `${f.name} · ${mm}${bpm ? ` · about ${bpm} BPM (estimate)` : ""}`;
+    track = `MUSIC TRACK: the boss's track is "${f.name}", ${mm} long${bpm ? `, about ${bpm} BPM (an estimate)` : ""}.`;
+    if (conv) { send.ctx(track); sysLine("You shared your music track."); toast("Music and Sound have your track.") } else toast("Track ready: the team gets it when the meeting starts.");
+  } catch (_) { $("trackInfo").textContent = f.name + " (couldn't read its length or tempo)"; track = `MUSIC TRACK: the boss's track is "${f.name}".`; send.ctx(track) }
+}
+function tempo(buf) {
+  const sr = buf.sampleRate, hop = Math.round(sr / 100), d = buf.getChannelData(0), n = Math.min(d.length, sr * 90), env = [];
+  for (let i = 0; i + hop < n; i += hop) { let s = 0; for (let j = i; j < i + hop; j++) s += d[j] * d[j]; env.push(Math.sqrt(s / hop)) }
+  const nov = env.map((v, i) => i ? Math.max(0, v - env[i - 1]) : 0); let best = 0, lag0 = 0;
+  for (let lag = 33; lag <= 100; lag++) { let s = 0; for (let i = lag; i < nov.length; i++) s += nov[i] * nov[i - lag]; if (s > best) { best = s; lag0 = lag } }
+  if (!lag0) return 0; let bpm = 6000 / lag0; while (bpm < 80) bpm *= 2; while (bpm > 170) bpm /= 2; return Math.round(bpm);
+}
+$("musicIn").onchange = e => { const f = e.target.files[0]; if (f) loadTrack(f); e.target.value = "" };
+
+/* ---------- credits ---------- */
+let rates = LS.get("rates", [["Image (auto model)", 0.75, 0], ["Video, 5 s (auto model)", 35, 0], ["Video, 10 s (auto model)", 70, 0]]);
+function renderCredits() {
+  $("crows").innerHTML = rates.map(([l, r, q], i) => `<div class="crow"><span>${l}<br><span class="hint">${r} credits each</span></span><input type="number" min="0" inputmode="numeric" data-i="${i}" value="${q}" aria-label="How many: ${l}"><span>${+(r * q).toFixed(2)}</span></div>`).join("");
+  const tot = rates.reduce((s, [, r, q]) => s + r * q, 0); $("ctotal").textContent = +tot.toFixed(2);
+  const bal = parseFloat($("balance").value); $("left").textContent = isNaN(bal) ? "" : (bal - tot >= 0 ? `${+(bal - tot).toFixed(2)} credits left after this plan.` : `That's ${+(tot - bal).toFixed(2)} credits more than you have.`);
+  $("left").style.color = !isNaN(bal) && bal < tot ? "var(--red)" : "";
+}
+$("crows").addEventListener("input", e => { const i = e.target.dataset.i; if (i == null) return; rates[i][2] = Math.max(0, parseInt(e.target.value) || 0); LS.set("rates", rates); const tot = rates.reduce((s, [, r, q]) => s + r * q, 0); $("ctotal").textContent = +tot.toFixed(2); e.target.parentElement.lastElementChild.textContent = +(rates[i][1] * rates[i][2]).toFixed(2); renderLeft() });
+function renderLeft() { const tot = rates.reduce((s, [, r, q]) => s + r * q, 0), bal = parseFloat($("balance").value); $("left").textContent = isNaN(bal) ? "" : (bal - tot >= 0 ? `${+(bal - tot).toFixed(2)} credits left after this plan.` : `That's ${+(tot - bal).toFixed(2)} credits more than you have.`); $("left").style.color = !isNaN(bal) && bal < tot ? "var(--red)" : ""; LS.set("balance", $("balance").value) }
+$("balance").value = LS.get("balance", ""); $("balance").oninput = renderLeft;
+$("sendCredits").onclick = () => { const tot = rates.reduce((s, [, r, q]) => s + r * q, 0), bal = $("balance").value; send.ctx(`HIGGSFIELD BUDGET: the boss has ${bal || "an unknown number of"} credits. The current plan in his estimator uses about ${+tot.toFixed(2)} credits (${rates.filter(r => r[2]).map(r => r[2] + "× " + r[0]).join(", ") || "nothing yet"}).`); send.user("Gen, I just sent you my Higgsfield budget."); toast("Gen has your budget.") };
+renderCredits();
+
+/* ---------- brand checker ---------- */
+const flags = []; let unseen = 0; const seenFlags = new Set();
+const RULES = [
+  [/\bjust\s?markets?\b/i, "JustMarkets mentioned: never in Weltrade material."],
+  [/\b(official\s+)?representative\b|\bofficial agent\b/i, "Say \"official partner\", not representative or agent."],
+  [/\b07[57]0[\s-]?\d{3}[\s-]?\d{4}\b|\bsupport (phone )?number\b/i, "No KJ Support number in Weltrade material."],
+  [/\bmicro\b|\bpremium account/i, "Micro and Premium accounts were removed."],
+  [/\b(guarantee[ds]?|risk[- ]free|no risk|#1|number one|best broker)\b/i, "Strong claim: needs the boss's OK (and may break ad rules)."],
+  [/\b\d+(\.\d+)?\s?%/, "Percentage claim: not on the approved list."],
+];
+const OK$ = new Set(["1", "5", "100", "200"]);
+function scan(text, who) {
+  const hits = [];
+  for (const [re, why] of RULES) { const m = text.match(re); if (m) hits.push([why, m[0]]) }
+  for (const m of text.matchAll(/\$\s?(\d[\d,]*(\.\d+)?)/g)) { const v = m[1].replace(/,/g, ""); if (!OK$.has(v)) hits.push([`Price $${v} isn't an approved Weltrade figure ($1, $5, $100, $200).`, m[0]]) }
+  for (const m of text.matchAll(/\b(19|20)\d{2}\b/g)) { if (m[0] !== "2006" && m[0] !== "2026") hits.push([`Year ${m[0]}: only "founded 2006" is approved.`, m[0]]) }
+  for (const m of text.matchAll(/\b\d+(\.\d+)?\s?(k|thousand|million|billion)\b/gi)) hits.push([`Number "${m[0]}": only "millions of traders" is approved.`, m[0]]);
+  for (const [why, q] of hits) {
+    const key = why + "|" + q.toLowerCase(); if (seenFlags.has(key)) continue; seenFlags.add(key);
+    flags.unshift({ why, q, who }); unseen++;
+    if (who === "Boss") send.ctx(`BRAND FLAG: the app flagged "${q}" from the boss: ${why}`);
+  }
+  if (hits.length) renderFlags();
+}
+function renderFlags() {
+  $("flags").innerHTML = ""; flags.slice(0, 40).forEach(f => { const d = document.createElement("div"); d.className = "flag"; const b = document.createElement("b"); b.textContent = f.who + " said "; const q = document.createElement("q"); q.textContent = f.q; d.append(b, q, document.createElement("br"), document.createTextNode(f.why)); $("flags").append(d) });
+  if (!$("vBrand").classList.contains("on")) badge(unseen); else unseen = 0;
+}
+$("t-vBrand").addEventListener("click", () => { unseen = 0; badge(0) });
+
+/* ---------- speaker fallback + voice glow ---------- */
+function frame() {
+  if (conv && mode === "speaking") {
+    if (performance.now() - lastSpeakerAt > 4000 && plan.length) {
+      const el = (performance.now() - planStart) / 1000; let acc = 0, who = plan[plan.length - 1][0];
+      for (const [n, t] of plan) { acc += Math.max(.8, t.length / 15); if (el < acc) { who = n; break } }
+      talking(who);
+    }
+    let v = 0; try { v = conv.getOutputVolume() } catch (_) {}
+    const a = document.querySelector(".card.talking .av"); if (a) a.style.transform = `scale(${1 + Math.min(v, 1) * .12})`;
+  } else if (conv && !bossMuted) { let v = 0; try { v = conv.getInputVolume() } catch (_) {} $("k-Boss").classList.toggle("talking", v > .08) }
   document.querySelectorAll(".card:not(.talking) .av").forEach(a => a.style.transform = "");
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
-/* ---- app install ---- */
+/* ---------- install + offline shell ---------- */
+if (/Android/i.test(navigator.userAgent) && !/PMotionApp/.test(navigator.userAgent)) $("apk").hidden = false;
 let deferred = null;
-addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; $("install").style.display = "inline-block" });
-$("install").onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("install").style.display = "none" };
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; $("install").hidden = false });
+$("install").onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("install").hidden = true };
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 
-/* ---- drifting snow ---- */
-const cv = $("stars"), cx = cv.getContext("2d"); let W, H, P = [];
-function size() { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; P = Array.from({ length: 70 }, (_, i) => ({ x: (i * 997) % W, y: (i * 613) % H, r: (1 + (i % 3)) * devicePixelRatio, s: .15 + (i % 5) * .07 })) }
+/* ---------- snow ---------- */
+const cv = $("snow"), cx = cv.getContext("2d"); let W, H, P = [];
+function size() { const d = devicePixelRatio || 1; W = cv.width = innerWidth * d; H = cv.height = innerHeight * d; P = Array.from({ length: 60 }, (_, i) => ({ x: (i * 997) % W, y: (i * 613) % H, r: (1 + i % 3) * d, s: .15 + (i % 5) * .07 })) }
 size(); addEventListener("resize", size);
-(function snow() { cx.clearRect(0, 0, W, H); cx.fillStyle = "rgba(160,255,200,.55)"; for (const p of P) { p.y += p.s * devicePixelRatio; p.x += Math.sin(p.y / 90) * .2; if (p.y > H) p.y = -5; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill() } requestAnimationFrame(snow) })();
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+(function sn() { cx.clearRect(0, 0, W, H); cx.fillStyle = "rgba(160,255,200,.5)"; for (const p of P) { if (!still) { p.y += p.s * (devicePixelRatio || 1); p.x += Math.sin(p.y / 90) * .2; if (p.y > H) p.y = -5 } cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill() } requestAnimationFrame(sn) })();
+}
 </script>
 </body>
 </html>
