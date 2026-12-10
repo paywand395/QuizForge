@@ -1,6 +1,6 @@
 // PMotion Team: free, unlimited meeting engine.
-// Brain: Google Gemini (free key from AI Studio, stored only on this device).
-// Voices: the phone's built-in voices (free). Ears: the mic is recorded, turned into a small WAV and sent to Gemini,
+// Brains: free Groq + OpenRouter keys, stacked (stored only on this device). Gemini support is switched off.
+// Voices: the phone's built-in voices (free). Ears: the mic is recorded, turned into a small WAV and sent to Groq Whisper,
 // which writes down what the boss said and the team's reply in one go.
 
 const SYSTEM = `You are the PMotion Team, the boss's motion-graphics team, in a voice meeting inside his "PMotion Team" app. The boss is Paywand (Motion & Brand at KJ Company). You play ALL eight teammates.
@@ -59,7 +59,7 @@ export function createFreeEngine(ui) {
   const GROQ = "https://api.groq.com/openai/v1", OR = "https://openrouter.ai/api/v1";
   const GROQ_PREF = [/gpt-oss-120b/, /llama-3\.3-70b/, /kimi/, /qwen/, /llama-4/, /gpt-oss-20b/, /./];
   let groqModels = [], cool = {}, lastBrain = "";
-  const keys = () => ({ g: ui.get("gkey", ""), q: ui.get("groqkey", ""), o: ui.get("orkey", "") });
+  const keys = () => ({ g: "", q: ui.get("groqkey", ""), o: ui.get("orkey", "") });
   async function listModels(key) {
     const r = await fetch(`${API}/models?pageSize=200&key=${encodeURIComponent(key)}`);
     if (!r.ok) throw new Error(r.status === 400 || r.status === 403 ? "That Gemini key doesn't work. Check it in Google AI Studio." : "Gemini answered " + r.status);
@@ -155,7 +155,7 @@ export function createFreeEngine(ui) {
       return txt;
     }
     hist.pop();
-    if (audio && !k.g) throw new Error("To hear you, free mode needs a Gemini or Groq key (Setup).");
+    if (audio && !k.g) throw new Error("To hear you, free mode needs a Groq key (Setup).");
     const any = tries.length && tries.every(([p, m]) => cool[p + ":" + m] > now);
     throw any ? new Error("Every free key is resting for now. Add another free key in Setup (Groq or OpenRouter), or try again in a few minutes.") : (lastErr || new Error("No AI answered"));
   }

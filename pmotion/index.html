@@ -164,12 +164,7 @@ input[type=password]{background:var(--card2);border:1px solid var(--line);border
           <input type="password" id="groqkey" placeholder="Paste your Groq key" autocomplete="off" spellcheck="false">
           <div class="btnrow"><button class="b g" id="qtest">Save &amp; test</button><button class="b" id="qforget">Forget key</button></div>
           <div class="hint" id="qres"></div></div>
-        <div class="set"><h3>2 · Gemini key (hears you + sees images)</h3>
-          <div class="hint"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → Create API key → paste it here.</div>
-          <input type="password" id="gkey" placeholder="Paste your Gemini key" autocomplete="off" spellcheck="false">
-          <div class="btnrow"><button class="b g" id="gtest">Save &amp; test</button><button class="b" id="gforget">Forget key</button></div>
-          <div class="hint" id="gres"></div></div>
-        <div class="set"><h3>3 · OpenRouter key (backup brain)</h3>
+        <div class="set"><h3>2 · OpenRouter key (backup brain)</h3>
           <div class="hint"><a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai/settings/keys</a> → Create Key → paste it here.</div>
           <input type="password" id="orkey" placeholder="Paste your OpenRouter key" autocomplete="off" spellcheck="false">
           <div class="btnrow"><button class="b g" id="otest">Save &amp; test</button><button class="b" id="oforget">Forget key</button></div>
@@ -287,10 +282,11 @@ function unlockAudio() {
   try { if (navigator.audioSession) navigator.audioSession.type = "play-and-record" } catch (_) {}
   try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { unlockCtx = unlockCtx || new AC(); const b = unlockCtx.createBuffer(1, 1, 22050), src = unlockCtx.createBufferSource(); src.buffer = b; src.connect(unlockCtx.destination); src.start(0); unlockCtx.resume && unlockCtx.resume() } } catch (_) {}
 }
-/* ---------- engines: ElevenLabs voices, or the free unlimited engine (Gemini + phone voices) ---------- */
+/* ---------- engines: ElevenLabs voices, or the free engine (Groq + OpenRouter keys + phone voices) ---------- */
+try { localStorage.removeItem("pm:gkey") } catch (_) {}
 let fe = null, inLevel = 0, fid = 0; const blobs = {};
 const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob) });
-const freeReady = import("./free.js?v=3").then(m => { if (m && !fe) fe = m.createFreeEngine(freeUI); return m }).catch(e => { console.warn(e); return null });
+const freeReady = import("./free.js?v=4").then(m => { if (m && !fe) fe = m.createFreeEngine(freeUI); return m }).catch(e => { console.warn(e); return null });
 function freeConv() {
   return {
     free: true, sendContextualUpdate: t => fe.ctx(t), sendUserMessage: t => fe.user(t),
@@ -339,7 +335,7 @@ function engineChoice() { return LS.get("engine", "auto") }
 $("go").onclick = async () => {
   if (conv) { $("go").disabled = true; try { await conv.endSession() } catch (_) {} return }
   unlockAudio();
-  const eng = engineChoice(), hasKey = !!(LS.get("gkey", "") || LS.get("groqkey", "") || LS.get("orkey", ""));
+  const eng = engineChoice(), hasKey = !!(LS.get("groqkey", "") || LS.get("orkey", ""));
   const elOut = Date.now() - LS.get("elOut", 0) < 6 * 3600e3;
   if (eng !== "eleven") try { fe && fe.unlock() } catch (_) {}
   if (eng === "free" || (eng === "auto" && hasKey && elOut)) return goFree();
@@ -394,7 +390,7 @@ $("go").onclick = async () => {
   }
 };
 async function goFree() {
-  if (!(LS.get("gkey", "") || LS.get("groqkey", "") || LS.get("orkey", ""))) { const m = "Free mode needs a free key: add one in the Setup tab (takes a minute)."; toast(m, 1); sysLine(m); showTab("vSetup"); return }
+  if (!(LS.get("groqkey", "") || LS.get("orkey", ""))) { const m = "Free mode needs a free key: add one in the Setup tab (takes a minute)."; toast(m, 1); sysLine(m); showTab("vSetup"); return }
   $("go").disabled = true; setStatus("Connecting…");
   try { await startFree() }
   catch (e) {
@@ -415,13 +411,7 @@ function renderEngine() {
 }
 $("engBtns").onclick = e => { const b = e.target.closest("[data-e]"); if (!b) return; LS.set("engine", b.dataset.e); renderEngine() };
 renderEngine();
-$("gkey").value = LS.get("gkey", ""); $("ghtok").value = LS.get("ghtok", "");
-$("gtest").onclick = async () => {
-  const k = $("gkey").value.trim(); if (!k) { $("gres").textContent = "Paste the key first."; return }
-  $("gres").textContent = "Testing…";
-  try { const mod = await freeReady; if (!fe) fe = mod.createFreeEngine(freeUI); const m = await fe.test(k); LS.set("gkey", k); $("gres").textContent = m.length ? `Works. Free mode will use ${m[0]}.` : "The key works, but no free model with audio was found."; }
-  catch (e) { $("gres").textContent = String(e.message || e) }
-};
+$("ghtok").value = LS.get("ghtok", "");
 $("groqkey").value = LS.get("groqkey", ""); $("orkey").value = LS.get("orkey", "");
 $("qtest").onclick = async () => {
   const k = $("groqkey").value.trim(); if (!k) { $("qres").textContent = "Paste the key first."; return } $("qres").textContent = "Testing…";
@@ -435,7 +425,6 @@ $("otest").onclick = async () => {
   catch (e) { $("ores").textContent = String(e.message || e) }
 };
 $("oforget").onclick = () => { LS.set("orkey", ""); $("orkey").value = ""; $("ores").textContent = "Key removed from this device." };
-$("gforget").onclick = () => { LS.set("gkey", ""); $("gkey").value = ""; $("gres").textContent = "Key removed from this device." };
 $("ghtest").onclick = async () => {
   const t = $("ghtok").value.trim(); if (!t) { $("ghres").textContent = "Paste the token first."; return }
   $("ghres").textContent = "Testing…";
