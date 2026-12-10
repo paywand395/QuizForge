@@ -161,27 +161,89 @@ export function createFreeEngine(ui) {
   }
 
   /* ---- speaking ---- */
-  function say(segs) {
+  /* ---- natural voices: Kokoro, an open voice model that runs inside the app (free, no key, no limit) ---- */
+  const KVOICE = { Director: "am_michael", Motion: "am_puck", Gen: "af_bella", Copy: "bf_emma", Voice: "am_fenrir", Sound: "bm_george", Music: "bm_fable", Brand: "af_heart" };
+  const kok = { w: null, ready: false, loading: null, id: 0, pend: {}, src: null };
+  const WORKER = `import { KokoroTTS } from "https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm";
+let tts = null, chain = Promise.resolve();
+onmessage = e => { chain = chain.then(() => job(e.data)) };
+async function job({ id, type, text, voice, device, dtype }) {
+  try {
+    if (type === "load") { tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype, device, progress_callback: p => { if (p.status === "progress" && p.file && /onnx/.test(p.file)) postMessage({ id, progress: Math.round(p.progress || 0) }) } }); postMessage({ id, ok: true }); return }
+    const a = await tts.generate(text, { voice }); const audio = a.audio; postMessage({ id, ok: true, audio, sr: a.sampling_rate }, [audio.buffer]);
+  } catch (err) { postMessage({ id, ok: false, err: String(err && err.message || err) }) }
+}`;
+  function kcall(msg, onProg) {
+    return new Promise((res, rej) => { const id = ++kok.id; kok.pend[id] = { res, rej, onProg }; kok.w.postMessage({ id, ...msg }) });
+  }
+  function kokLoad() {
+    if (kok.loading) return kok.loading;
+    if (ui.get("voices", "natural") !== "natural" || !window.Worker) return Promise.resolve(false);
+    kok.loading = (async () => {
+      try {
+        kok.w = new Worker(URL.createObjectURL(new Blob([WORKER], { type: "text/javascript" })), { type: "module" });
+        kok.w.onmessage = e => { const d = e.data, p = kok.pend[d.id]; if (!p) return; if (d.progress != null) { p.onProg && p.onProg(d.progress); return } delete kok.pend[d.id]; d.ok ? p.res(d) : p.rej(new Error(d.err)) };
+        kok.w.onerror = e => { Object.values(kok.pend).forEach(p => p.rej(new Error("voice engine crashed"))); kok.pend = {} };
+        let gpu = false; try { gpu = !!navigator.gpu && !/iPhone|iPad|Android/i.test(navigator.userAgent) && !!(await navigator.gpu.requestAdapter()) } catch (_) {}
+        const prog = pr => ui.voiceProgress && ui.voiceProgress(pr);
+        if (gpu) { try { await kcall({ type: "load", device: "webgpu", dtype: "fp32" }, prog) } catch (e) { console.warn("Kokoro webgpu", e); gpu = false } }
+        if (!gpu) await kcall({ type: "load", device: "wasm", dtype: "q8" }, prog);
+        kok.ready = true; ui.voiceProgress && ui.voiceProgress(100); return true;
+      } catch (e) { console.warn("Kokoro", e); kok.loading = null; try { kok.w && kok.w.terminate() } catch (_) {} kok.w = null; ui.voiceProgress && ui.voiceProgress(-1); return false }
+    })();
+    return kok.loading;
+  }
+  // if this device makes speech slower than it plays, the meeting would stall: use phone voices instead
+  const speed = []; kok.slow = false;
+  function kokSynth(who, text) {
+    if (/[\u0600-\u06FF]/.test(text) || !kok.ready || kok.slow) return Promise.resolve(null);
+    const t0 = performance.now();
+    const job = kcall({ type: "say", text, voice: KVOICE[who] || "am_michael" }).then(d => {
+      const gen = (performance.now() - t0) / 1000, dur = d.audio.length / d.sr; speed.push(gen / Math.max(.5, dur));
+      if (speed.length >= 3 && speed.slice(-3).reduce((a, b) => a + b) / 3 > 1.4) { kok.slow = true; ui.voiceProgress && ui.voiceProgress(-2) }
+      return d;
+    }).catch(e => { console.warn("kokoro say", e); return null });
+    return Promise.race([job, new Promise(r => setTimeout(() => r(null), 9000))]);
+  }
+  function play(d) {
     return new Promise(res => {
-      if (!("speechSynthesis" in window) || !segs.length) { res(); return }
-      speaking = true; cut = false; let i = 0;
-      // short pieces: Chrome stops long utterances, and the cards glow per teammate
-      const parts = []; segs.forEach(([who, text]) => { if (ui.isMuted(who)) return; (text.match(/[^.!?؟\n]+[.!?؟]*\s*/g) || [text]).forEach(p => { p = p.trim(); if (!p) return; const l = parts[parts.length - 1]; if (l && l[0] === who && (l[1] + " " + p).length < 180) l[1] += " " + p; else parts.push([who, p]) }) });
-      const next = () => {
-        if (!on || cut || i >= parts.length) { speaking = false; ui.talking(null); res(); return }
-        const [who, text] = parts[i++];
-        const u = new SpeechSynthesisUtterance(text); let v = vmap[who];
-        if (/[\u0600-\u06FF]/.test(text)) { const ar = speechSynthesis.getVoices().find(x => /^ar/i.test(x.lang)); if (ar) v = ar }
-        if (v) { u.voice = v; u.lang = v.lang }
-        u.pitch = PITCH[who] || 1; u.rate = 1.04;
-        // safety net: some browsers never fire onend
-        let done = false; const fin = () => { if (done) return; done = true; clearTimeout(st); next() };
-        const st = setTimeout(() => { try { speechSynthesis.cancel() } catch (_) {} fin() }, 4000 + text.length * 110);
-        ui.talking(who); u.onend = fin; u.onerror = fin;
-        speechSynthesis.speak(u);
-      };
-      next();
+      try {
+        const ac2 = (ui.ctx && ui.ctx()) || ac; const b = ac2.createBuffer(1, d.audio.length, d.sr); b.copyToChannel(d.audio, 0);
+        const s = ac2.createBufferSource(); s.buffer = b; s.connect(ac2.destination); kok.src = s; s.onended = () => { kok.src = null; res() }; s.start();
+        setTimeout(() => res(), b.duration * 1000 + 1500);
+      } catch (_) { res() }
     });
+  }
+  // phone voice for one line (fallback, and for Arabic-script lines)
+  function phoneOne(who, text) {
+    return new Promise(res => {
+      if (!("speechSynthesis" in window)) { res(); return }
+      const u = new SpeechSynthesisUtterance(text); let v = vmap[who];
+      if (/[؀-ۿ]/.test(text)) { const ar = speechSynthesis.getVoices().find(x => /^ar/i.test(x.lang)); if (ar) v = ar }
+      if (v) { u.voice = v; u.lang = v.lang }
+      u.pitch = PITCH[who] || 1; u.rate = 1.04;
+      // safety net: some browsers never fire onend
+      let done = false; const fin = () => { if (done) return; done = true; clearTimeout(st); res() };
+      const st = setTimeout(() => { try { speechSynthesis.cancel() } catch (_) {} fin() }, 4000 + text.length * 110);
+      u.onend = fin; u.onerror = fin; speechSynthesis.speak(u);
+    });
+  }
+  async function say(segs) {
+    if (!segs.length) return;
+    // short pieces: quicker first word, and the cards glow per teammate
+    const parts = []; segs.forEach(([who, text]) => { if (ui.isMuted(who)) return; (text.match(/[^.!?؟\n]+[.!?؟]*\s*/g) || [text]).forEach(p => { p = p.trim(); if (!p) return; const l = parts[parts.length - 1]; if (l && l[0] === who && (l[1] + " " + p).length < 180) l[1] += " " + p; else parts.push([who, p]) }) });
+    if (!parts.length) return;
+    speaking = true; cut = false;
+    let nextP = kokSynth(...parts[0]);
+    for (let i = 0; i < parts.length; i++) {
+      if (!on || cut) break;
+      const [who, text] = parts[i]; const cur = await nextP;
+      nextP = i + 1 < parts.length ? kokSynth(...parts[i + 1]) : null;   // make the next line while this one plays
+      if (!on || cut) break;
+      ui.talking(who);
+      if (cur) await play(cur); else await phoneOne(who, text);
+    }
+    speaking = false; ui.talking(null);
   }
   function handleReply(txt) {
     let t = txt; const boards = [];
@@ -260,16 +322,20 @@ export function createFreeEngine(ui) {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       const AC = window.AudioContext || window.webkitAudioContext; ac = (ui.ctx && ui.ctx()) || new AC(); try { await ac.resume() } catch (_) {}
       an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an);
-      models = []; groqModels = []; cool = {}; hist = [{ role: "user", parts: [{ text: "(Meeting starts.)" }] }, { role: "model", parts: [{ text: FIRST }] }]; notes = []; queue = []; on = true; t0 = Date.now();
+      models = []; groqModels = []; cool = {}; speed.length = 0; kok.slow = false; hist = [{ role: "user", parts: [{ text: "(Meeting starts.)" }] }, { role: "model", parts: [{ text: FIRST }] }]; notes = []; queue = []; on = true; t0 = Date.now();
       ui.connected("free");
+      const kl = kokLoad(); if (!kok.ready) await Promise.race([kl, new Promise(r => setTimeout(r, 2500))]);
       busy = true; await say(handleReply(FIRST)); busy = false; listen();
     },
-    async end() { on = false; stopListening(); try { speechSynthesis.cancel() } catch (_) {} if (stream) stream.getTracks().forEach(t => t.stop());  ui.disconnected("free") },
-    interrupt() { if (!on) return; cut = true; try { speechSynthesis.cancel() } catch (_) {} },
+    async end() { on = false; stopListening(); try { speechSynthesis.cancel() } catch (_) {} try { kok.src && kok.src.stop() } catch (_) {} if (stream) stream.getTracks().forEach(t => t.stop());  ui.disconnected("free") },
+    interrupt() { if (!on) return; cut = true; try { speechSynthesis.cancel() } catch (_) {} try { kok.src && kok.src.stop() } catch (_) {} },
     ctx(text) { if (on) notes.push(text) },
     user(text) { if (!on) return; const p = [{ text }]; if (busy || speaking) queue.push({ parts: p }); else turn(p) },
     image(b64, mime, label) { if (!on) return; const p = [{ inlineData: { mimeType: mime, data: b64 } }, { text: label }]; if (busy || speaking) queue.push({ parts: p }); else turn(p) },
     pauseMic(m) { if (m) stopListening(); else if (on && !busy && !speaking) listen() },
-    get listening() { return !!rec }
+    get listening() { return !!rec },
+    get speaking() { return speaking },
+    loadVoices: () => kokLoad(),
+    get voicesReady() { return kok.ready }
   };
 }

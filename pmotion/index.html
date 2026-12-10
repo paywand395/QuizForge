@@ -103,7 +103,7 @@ audio{width:100%}
 @media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}.panel{position:static;height:auto;min-height:0;max-height:none}.view{max-height:none}#vNotes .log{max-height:340px;overflow:auto}}
 @media(orientation:portrait) and (min-width:700px){.layout{grid-template-columns:minmax(0,1fr)}.panel{position:static;height:calc(100vh - 860px);min-height:420px}.av,#camBox{width:min(120px,50%)}}
 @media(max-width:560px){#timer{display:none}body.live #timer{display:inline}body.live #status{display:none}h1{font-size:23px}.logo{width:36px;height:36px;font-size:22px;border-radius:11px}header{gap:8px}.team{gap:8px}.card{padding:9px 6px 10px;border-radius:18px}.card .tag{display:none}.card .mic{width:32px;height:32px;top:6px;right:6px}.card .mic svg{width:15px;height:15px}.card p{display:none}.av,#camBox{width:62%;margin:12px 0 6px}.card h2{font-size:15px}.dk .lbl{display:none}.dk{padding:0 14px}#go{padding:12px 26px;font-size:18px}.hright .ghost{display:none}}
-#engBtns .b[aria-pressed=true]{background:var(--yel);color:#0a0d0a;border-color:transparent}#vSetup{padding-bottom:90px}
+#engBtns .b[aria-pressed=true],#voiceBtns .b[aria-pressed=true]{background:var(--yel);color:#0a0d0a;border-color:transparent}#vSetup{padding-bottom:90px}
 input[type=password]{background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font:inherit;font-size:16px;width:100%}
 .set{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}.set h3{margin:0;font-size:15px}.set a{color:var(--yel)}.eng{background:rgba(255,210,63,.14);color:var(--yel);border:1px solid rgba(255,210,63,.45);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -158,6 +158,11 @@ input[type=password]{background:var(--card2);border:1px solid var(--line);border
         <div class="set"><h3>Meeting engine</h3>
           <div class="btnrow" id="engBtns"><button class="b" data-e="auto">Auto</button><button class="b" data-e="free">Free</button><button class="b" data-e="eleven">ElevenLabs only</button></div>
           <div class="hint" id="engHint"></div></div>
+        <div class="set"><h3>Team voices (free mode)</h3>
+          <div class="btnrow" id="voiceBtns"><button class="b" data-v="natural">Natural (Kokoro)</button><button class="b" data-v="phone">Phone voices</button></div>
+          <div class="hint">Natural voices run inside this app: free, no key, no limit. They download once (about 90 MB, Wi-Fi recommended), then work offline. English only: Arabic-script lines use the phone voice.</div>
+          <div class="btnrow"><button class="b g" id="vload">Download voices now</button></div>
+          <div class="hint" id="vres"></div></div>
         <div class="hint">Free mode stacks free keys: when one hits its daily limit, the next takes over by itself. The more keys, the longer you can talk. All free, no card, and they stay on this device only.</div>
         <div class="set"><h3>1 · Groq key (hears you + thinks)</h3>
           <div class="hint"><a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> → Create API Key → paste it here.</div>
@@ -286,14 +291,14 @@ function unlockAudio() {
 try { localStorage.removeItem("pm:gkey") } catch (_) {}
 let fe = null, inLevel = 0, fid = 0; const blobs = {};
 const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob) });
-const freeReady = import("./free.js?v=4").then(m => { if (m && !fe) fe = m.createFreeEngine(freeUI); return m }).catch(e => { console.warn(e); return null });
+const freeReady = import("./free.js?v=7").then(m => { if (m && !fe) fe = m.createFreeEngine(freeUI); return m }).catch(e => { console.warn(e); return null });
 function freeConv() {
   return {
     free: true, sendContextualUpdate: t => fe.ctx(t), sendUserMessage: t => fe.user(t),
     async uploadFile(blob) { const id = "f" + (++fid); blobs[id] = blob; return { fileId: id } },
     async sendMultimodalMessage({ text, fileIds }) { const bl = blobs[fileIds[0]]; delete blobs[fileIds[0]]; fe.image(await b64(bl), bl.type || "image/png", text) },
     setMicMuted: m => fe.pauseMic(m), endSession: () => fe.end(), getId: () => "free-" + t0,
-    getInputVolume: () => inLevel, getOutputVolume: () => (window.speechSynthesis && speechSynthesis.speaking ? .35 : 0)
+    getInputVolume: () => inLevel, getOutputVolume: () => (fe.speaking ? .35 : 0)
   };
 }
 function connectedUI(kind) {
@@ -323,6 +328,7 @@ const freeUI = {
   teamDraw: p => teamDraw(p), segments: m => segments(m),
   status: (t, on) => setStatus(t, on), error: t => { toast(t, 1); sysLine(t) }, level: v => { inLevel = v },
   afterTeam: () => { mode = "listening"; talking(null); scheduleAuto() },
+  voiceProgress: pr => { $("vres").textContent = pr === -2 ? "This device is too slow for natural voices in real time: switched to phone voices for this meeting." : pr < 0 ? "Natural voices couldn't load on this device: using phone voices." : pr >= 100 ? "Natural voices ready." : `Downloading natural voices… ${pr}%`; if (conv && pr >= 0 && pr < 100) setStatus(`Voices ${pr}%`, 1) },
   connected: () => connectedUI("free"), disconnected: () => disconnectedUI("free-" + t0)
 };
 async function startFree() {
@@ -409,6 +415,10 @@ function renderEngine() {
   const e = engineChoice(); $("engBtns").querySelectorAll("[data-e]").forEach(b => b.setAttribute("aria-pressed", b.dataset.e === e));
   $("engHint").textContent = { auto: "Uses the ElevenLabs voices while you have credits. If ElevenLabs fails or runs out, the meeting switches to free mode by itself.", free: "Always free: your stacked free keys think, your phone's voices speak.", eleven: "Always ElevenLabs voices. Meetings stop when the credits run out." }[e];
 }
+function renderVoices() { const v = LS.get("voices", "natural"); $("voiceBtns").querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)) }
+$("voiceBtns").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; LS.set("voices", b.dataset.v); renderVoices() };
+renderVoices();
+$("vload").onclick = async () => { LS.set("voices", "natural"); renderVoices(); const mod = await freeReady; if (!fe) fe = mod.createFreeEngine(freeUI); $("vres").textContent = "Starting download…"; fe.loadVoices() };
 $("engBtns").onclick = e => { const b = e.target.closest("[data-e]"); if (!b) return; LS.set("engine", b.dataset.e); renderEngine() };
 renderEngine();
 $("ghtok").value = LS.get("ghtok", "");
