@@ -55,6 +55,11 @@ export function createFreeEngine(ui) {
   }
   if ("speechSynthesis" in window) { pickVoices(); speechSynthesis.onvoiceschanged = pickVoices }
 
+  /* ---- brains: free keys stacked; when one hits its limit the next takes over ---- */
+  const GROQ = "https://api.groq.com/openai/v1", OR = "https://openrouter.ai/api/v1";
+  const GROQ_PREF = [/gpt-oss-120b/, /llama-3\.3-70b/, /kimi/, /qwen/, /llama-4/, /gpt-oss-20b/, /./];
+  let groqModels = [], cool = {}, lastBrain = "";
+  const keys = () => ({ g: ui.get("gkey", ""), q: ui.get("groqkey", ""), o: ui.get("orkey", "") });
   async function listModels(key) {
     const r = await fetch(`${API}/models?pageSize=200&key=${encodeURIComponent(key)}`);
     if (!r.ok) throw new Error(r.status === 400 || r.status === 403 ? "That Gemini key doesn't work. Check it in Google AI Studio." : "Gemini answered " + r.status);
@@ -63,29 +68,96 @@ export function createFreeEngine(ui) {
     const out = []; for (const re of PREF) for (const n of names) if (re.test(n) && !out.includes(n)) out.push(n);
     return out.slice(0, 6);
   }
-  async function ask(parts) {
-    const key = ui.get("gkey", ""); if (!key) throw new Error("Add your free Gemini key in Setup first.");
-    if (!models.length) models = await listModels(key);
-    if (!models.length) throw new Error("No free Gemini model found for this key.");
-    hist.push({ role: "user", parts });
-    let lastErr = null;
-    for (const m of [...models]) {
-      const r = await fetch(`${API}/models/${m}:generateContent?key=${encodeURIComponent(key)}`, { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents: hist, generationConfig: { temperature: .8, maxOutputTokens: 1400 } }) });
-      if (r.ok) {
-        const j = await r.json(); const txt = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
-        if (!txt) { lastErr = new Error("Empty answer"); continue }
-        hist.push({ role: "model", parts: [{ text: txt }] });
-        // keep the history light: drop old audio and images, keep their text
-        hist.forEach((h, i) => { if (i < hist.length - 6) h.parts = h.parts.filter(p => p.text) .length ? h.parts.filter(p => p.text) : [{ text: "(media)" }] });
-        if (hist.length > 60) { hist = hist.slice(-60); while (hist.length && hist[0].role !== "user") hist.shift() }
-        return txt;
+  async function listGroq(key) {
+    const r = await fetch(`${GROQ}/models`, { headers: { Authorization: "Bearer " + key } });
+    if (!r.ok) throw new Error(r.status === 401 ? "That Groq key doesn't work." : "Groq answered " + r.status);
+    const ids = ((await r.json()).data || []).map(m => m.id).filter(id => !/whisper|guard|tts|orpheus|playai|distil|compound|safeguard|allam/i.test(id));
+    const out = []; for (const re of GROQ_PREF) for (const n of ids) if (re.test(n) && !out.includes(n)) out.push(n);
+    return out.slice(0, 5);
+  }
+  async function testOR(key) {
+    const r = await fetch(`${OR}/key`, { headers: { Authorization: "Bearer " + key } });
+    if (!r.ok) throw new Error(r.status === 401 ? "That OpenRouter key doesn't work." : "OpenRouter answered " + r.status);
+    const d = (await r.json()).data || {}; const f = d.free_model_daily_requests;
+    return f ? `${f.remaining ?? "?"} of ${f.limit ?? "?"} free requests left today` : "ready";
+  }
+  // Groq Whisper: the boss's voice to text (its own free quota, so the brains last longer)
+  async function transcribe(b64wav, key) {
+    const bin = atob(b64wav), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const fd = new FormData(); fd.append("file", new Blob([u8], { type: "audio/wav" }), "boss.wav"); fd.append("model", "whisper-large-v3-turbo"); fd.append("response_format", "json"); fd.append("temperature", "0");
+    const r = await fetch(`${GROQ}/audio/transcriptions`, { method: "POST", headers: { Authorization: "Bearer " + key }, body: fd });
+    if (!r.ok) throw Object.assign(new Error("whisper " + r.status), { status: r.status });
+    return ((await r.json()).text || "").trim();
+  }
+  const isAudio = p => p.inlineData && /^audio\//.test(p.inlineData.mimeType);
+  function toOpenAI(vision) {
+    const msgs = [{ role: "system", content: SYSTEM }];
+    for (const h of hist) {
+      const texts = [], imgs = [];
+      for (const p of h.parts) {
+        if (p.text) texts.push(p.text);
+        else if (p.inlineData && /^image\//.test(p.inlineData.mimeType) && vision) imgs.push({ type: "image_url", image_url: { url: `data:${p.inlineData.mimeType};base64,${p.inlineData.data}` } });
+        else if (p.inlineData) texts.push(`(${/pdf/.test(p.inlineData.mimeType) ? "a PDF" : "an image"} was shared that you can't see: ask the boss what's in it if you need it)`);
       }
-      lastErr = new Error(r.status === 429 ? "Gemini free limit reached for now" : "Gemini error " + r.status);
-      if (r.status === 429 || r.status === 404 || r.status >= 500) { models.push(models.shift()); continue }
-      break;
+      const role = h.role === "model" ? "assistant" : "user", text = texts.join("\n") || "(media)";
+      msgs.push({ role, content: imgs.length && role === "user" ? [{ type: "text", text }, ...imgs] : text });
     }
-    hist.pop(); throw lastErr || new Error("Gemini didn't answer");
+    return msgs;
+  }
+  function cooldown(id, r, body) { const ra = +(r.headers.get("retry-after") || 0); cool[id] = Date.now() + (/day|daily|RPD|TPD|quota/i.test(body) ? 3 * 3600e3 : Math.max(60e3, ra * 1000)) }
+  async function callOpenAI(base, key, model, vision, extra) {
+    const body = { model, messages: toOpenAI(vision), temperature: .8, max_tokens: 1400, ...extra };
+    const r = await fetch(`${base}/chat/completions`, { method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", "X-Title": "PMotion Team" }, body: JSON.stringify(body) });
+    if (!r.ok) return { r, body: await r.text().catch(() => "") };
+    const j = await r.json(); return { r, txt: (j.choices?.[0]?.message?.content || "").trim() };
+  }
+  async function ask(parts) {
+    const k = keys(); if (!k.g && !k.q && !k.o) throw new Error("Add at least one free key in Setup first.");
+    // voice → text with Groq Whisper when there's a Groq key
+    let heard = null;
+    if (parts.some(isAudio) && k.q && !(cool["whisper"] > Date.now())) {
+      try {
+        const a = parts.find(isAudio); heard = await transcribe(a.inlineData.data, k.q);
+        if (!heard || heard.replace(/[^\p{L}\p{N}]/gu, "").length < 2 || /^(thank you|thanks for watching|you)\.?$/i.test(heard)) return "TRANSCRIPT: -\n(silence)";
+        parts = parts.filter(p => !isAudio(p)).map(p => p.text && /^\(The boss just spoke/.test(p.text) ? { text: `The boss just said (voice, transcribed): "${heard}". Start with TRANSCRIPT: ${heard}` } : p);
+      } catch (e) { if (e.status === 429) cool["whisper"] = Date.now() + 120e3 }
+    }
+    hist.push({ role: "user", parts });
+    const audio = parts.some(isAudio), now = Date.now(); let lastErr = null;
+    const tries = [];
+    if (k.g) { if (!models.length) try { models = await listModels(k.g) } catch (e) { lastErr = e } models.forEach(m => tries.push(["gemini", m])) }
+    if (!audio && k.q) { if (!groqModels.length) try { groqModels = await listGroq(k.q) } catch (e) { lastErr = e } groqModels.forEach(m => tries.push(["groq", m])) }
+    if (!audio && k.o) tries.push(["openrouter", "openrouter/free"]);
+    for (const [prov, m] of tries) {
+      const id = prov + ":" + m; if (cool[id] > now) continue;
+      let txt = "", res;
+      try {
+        if (prov === "gemini") {
+          const r = await fetch(`${API}/models/${m}:generateContent?key=${encodeURIComponent(k.g)}`, { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents: hist, generationConfig: { temperature: .8, maxOutputTokens: 1400 } }) });
+          if (r.ok) { const j = await r.json(); txt = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim() } else res = { r, body: await r.text().catch(() => "") };
+        } else if (prov === "groq") { const o = await callOpenAI(GROQ, k.q, m, /scout|maverick|vision/i.test(m), /gpt-oss/.test(m) ? { reasoning_effort: "low" } : {}); txt = o.txt || ""; if (!o.r.ok) res = o }
+        else { const o = await callOpenAI(OR, k.o, m, true, {}); txt = o.txt || ""; if (!o.r.ok) res = o }
+      } catch (e) { lastErr = e; cool[id] = now + 30e3; continue }
+      if (res) {
+        const st = res.r.status; lastErr = new Error(st === 429 ? `${prov} free limit reached` : `${prov} error ${st}`);
+        if (st === 429 || st === 402) cooldown(id, res.r, res.body); else if (st === 401 || st === 403) cool[id] = now + 24 * 3600e3; else cool[id] = now + 60e3;
+        continue;
+      }
+      if (!txt) { lastErr = new Error("Empty answer"); cool[id] = now + 30e3; continue }
+      lastBrain = prov === "gemini" ? "Gemini" : prov === "groq" ? "Groq" : "OpenRouter";
+      // the boss's words replace his audio in the history, so every brain can read it later
+      const tm = txt.match(/^\s*TRANSCRIPT:\s*(.*)$/m); const said = heard || (tm && tm[1].trim()) || "";
+      hist[hist.length - 1].parts = parts.map(p => isAudio(p) ? { text: said && said !== "-" ? `The boss said: "${said}"` : "(no speech)" } : p);
+      hist.push({ role: "model", parts: [{ text: txt }] });
+      hist.forEach((h, i) => { if (i < hist.length - 6) { const t = h.parts.filter(p => p.text); h.parts = t.length ? t : [{ text: "(an image was shared earlier)" }] } });
+      if (hist.length > 60) { hist = hist.slice(-60); while (hist.length && hist[0].role !== "user") hist.shift() }
+      return txt;
+    }
+    hist.pop();
+    if (audio && !k.g) throw new Error("To hear you, free mode needs a Gemini or Groq key (Setup).");
+    const any = tries.length && tries.every(([p, m]) => cool[p + ":" + m] > now);
+    throw any ? new Error("Every free key is resting for now. Add another free key in Setup (Groq or OpenRouter), or try again in a few minutes.") : (lastErr || new Error("No AI answered"));
   }
 
   /* ---- speaking ---- */
@@ -128,7 +200,7 @@ export function createFreeEngine(ui) {
     try {
       if (notes.length) { parts = [{ text: notes.splice(0).join("\n") }, ...parts] }
       const txt = await ask(parts); if (!on) return;
-      ui.status("Live · free", true);
+      ui.status("Live · free · " + lastBrain, true);
       await say(handleReply(txt));
     } catch (e) { ui.error(String(e.message || e)); ui.status("Live · free", true) }
     busy = false;
@@ -180,13 +252,15 @@ export function createFreeEngine(ui) {
   return {
     get on() { return on },
     async test(key) { const m = await listModels(key); return m },
+    async testGroq(key) { const m = await listGroq(key); groqModels = []; return m },
+    testOR,
     unlock() { try { if ("speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u) } } catch (_) {} },
     async start() {
-      if (!ui.get("gkey", "")) throw new Error("Add your free Gemini key in the Setup tab first (it takes a minute).");
+      const k = keys(); if (!k.g && !k.q && !k.o) throw new Error("Add a free key in the Setup tab first (it takes a minute).");
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       const AC = window.AudioContext || window.webkitAudioContext; ac = (ui.ctx && ui.ctx()) || new AC(); try { await ac.resume() } catch (_) {}
       an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an);
-      models = []; hist = [{ role: "user", parts: [{ text: "(Meeting starts.)" }] }, { role: "model", parts: [{ text: FIRST }] }]; notes = []; queue = []; on = true; t0 = Date.now();
+      models = []; groqModels = []; cool = {}; hist = [{ role: "user", parts: [{ text: "(Meeting starts.)" }] }, { role: "model", parts: [{ text: FIRST }] }]; notes = []; queue = []; on = true; t0 = Date.now();
       ui.connected("free");
       busy = true; await say(handleReply(FIRST)); busy = false; listen();
     },
