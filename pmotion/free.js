@@ -205,10 +205,28 @@ async function job({ id, type, text, voice, device, dtype }) {
     }).catch(e => { console.warn("kokoro say", e); return null });
     return Promise.race([job, new Promise(r => setTimeout(() => r(null), 9000))]);
   }
+  /* ---- best voices: Chatterbox on his own free Kaggle GPU (voice server link in Setup); Kokoro when it's off ---- */
+  let vsDownUntil = 0;
+  async function serverSynth(who, text) {
+    const url = (ui.get("vserver", "") || "").replace(/\/+$/, "");
+    if (!url || Date.now() < vsDownUntil || /[\u0600-\u06FF]/.test(text)) return null;
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch(url + "/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, who }), signal: ctl.signal });
+      if (!r.ok) throw new Error("voice server " + r.status);
+      const ac2 = (ui.ctx && ui.ctx()) || ac; return { buf: await ac2.decodeAudioData(await r.arrayBuffer()) };
+    } catch (e) { console.warn("voice server", e); vsDownUntil = Date.now() + 60e3; ui.voiceProgress && ui.voiceProgress(-3); return null }
+    finally { clearTimeout(t) }
+  }
+  const lineSynth = async (who, text) => (await serverSynth(who, text)) || (await kokSynth(who, text));
+  async function testServer(url) {
+    url = url.replace(/\/+$/, ""); const r = await fetch(url + "/health"); if (!r.ok) throw new Error(r.status === 403 ? "Wrong link: copy the whole line from Kaggle." : "Voice server answered " + r.status);
+    const j = await r.json(); vsDownUntil = 0; return j.gpu || "ready";
+  }
   function play(d) {
     return new Promise(res => {
       try {
-        const ac2 = (ui.ctx && ui.ctx()) || ac; const b = ac2.createBuffer(1, d.audio.length, d.sr); b.copyToChannel(d.audio, 0);
+        const ac2 = (ui.ctx && ui.ctx()) || ac; let b = d.buf; if (!b) { b = ac2.createBuffer(1, d.audio.length, d.sr); b.copyToChannel(d.audio, 0) }
         const s = ac2.createBufferSource(); s.buffer = b; s.connect(ac2.destination); kok.src = s; s.onended = () => { kok.src = null; res() }; s.start();
         setTimeout(() => res(), b.duration * 1000 + 1500);
       } catch (_) { res() }
@@ -234,11 +252,11 @@ async function job({ id, type, text, voice, device, dtype }) {
     const parts = []; segs.forEach(([who, text]) => { if (ui.isMuted(who)) return; (text.match(/[^.!?؟\n]+[.!?؟]*\s*/g) || [text]).forEach(p => { p = p.trim(); if (!p) return; const l = parts[parts.length - 1]; if (l && l[0] === who && (l[1] + " " + p).length < 180) l[1] += " " + p; else parts.push([who, p]) }) });
     if (!parts.length) return;
     speaking = true; cut = false;
-    let nextP = kokSynth(...parts[0]);
+    let nextP = lineSynth(...parts[0]);
     for (let i = 0; i < parts.length; i++) {
       if (!on || cut) break;
       const [who, text] = parts[i]; const cur = await nextP;
-      nextP = i + 1 < parts.length ? kokSynth(...parts[i + 1]) : null;   // make the next line while this one plays
+      nextP = i + 1 < parts.length ? lineSynth(...parts[i + 1]) : null;   // make the next line while this one plays
       if (!on || cut) break;
       ui.talking(who);
       if (cur) await play(cur); else await phoneOne(who, text);
@@ -336,6 +354,7 @@ async function job({ id, type, text, voice, device, dtype }) {
     get listening() { return !!rec },
     get speaking() { return speaking },
     loadVoices: () => kokLoad(),
+    testServer,
     get voicesReady() { return kok.ready }
   };
 }

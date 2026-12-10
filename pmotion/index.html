@@ -163,6 +163,11 @@ input[type=password]{background:var(--card2);border:1px solid var(--line);border
           <div class="hint">Natural voices run inside this app: free, no key, no limit. They download once (about 90 MB, Wi-Fi recommended), then work offline. English only: Arabic-script lines use the phone voice.</div>
           <div class="btnrow"><button class="b g" id="vload">Download voices now</button></div>
           <div class="hint" id="vres"></div></div>
+        <div class="set"><h3>Voice server (best voices, free)</h3>
+          <div class="hint">Chatterbox voices on your free Kaggle GPU. Once: <a href="https://www.kaggle.com/" target="_blank" rel="noopener">kaggle.com</a> → Create → New Notebook → File → Import notebook → paste <b id="nbUrl"></b>. Before a meeting: Session options → GPU + Internet on → Run All → copy the voice link it prints, paste it here. When it's off, Kokoro speaks.</div>
+          <input type="text" id="vserver" placeholder="https://….trycloudflare.com/k/…" autocomplete="off" spellcheck="false">
+          <div class="btnrow"><button class="b g" id="vstest">Save &amp; test</button><button class="b" id="vsforget">Clear</button></div>
+          <div class="hint" id="vsres"></div></div>
         <div class="hint">Free mode stacks free keys: when one hits its daily limit, the next takes over by itself. The more keys, the longer you can talk. All free, no card, and they stay on this device only.</div>
         <div class="set"><h3>1 · Groq key (hears you + thinks)</h3>
           <div class="hint"><a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> → Create API Key → paste it here.</div>
@@ -291,7 +296,7 @@ function unlockAudio() {
 try { localStorage.removeItem("pm:gkey") } catch (_) {}
 let fe = null, inLevel = 0, fid = 0; const blobs = {};
 const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob) });
-const freeReady = import("./free.js?v=7").then(m => { if (m && !fe) fe = m.createFreeEngine(freeUI); return m }).catch(e => { console.warn(e); return null });
+const freeReady = import("./free.js?v=8").then(m => { if (m && !fe) fe = m.createFreeEngine(freeUI); return m }).catch(e => { console.warn(e); return null });
 function freeConv() {
   return {
     free: true, sendContextualUpdate: t => fe.ctx(t), sendUserMessage: t => fe.user(t),
@@ -328,7 +333,7 @@ const freeUI = {
   teamDraw: p => teamDraw(p), segments: m => segments(m),
   status: (t, on) => setStatus(t, on), error: t => { toast(t, 1); sysLine(t) }, level: v => { inLevel = v },
   afterTeam: () => { mode = "listening"; talking(null); scheduleAuto() },
-  voiceProgress: pr => { $("vres").textContent = pr === -2 ? "This device is too slow for natural voices in real time: switched to phone voices for this meeting." : pr < 0 ? "Natural voices couldn't load on this device: using phone voices." : pr >= 100 ? "Natural voices ready." : `Downloading natural voices… ${pr}%`; if (conv && pr >= 0 && pr < 100) setStatus(`Voices ${pr}%`, 1) },
+  voiceProgress: pr => { if (pr === -3) { $("vsres").textContent = "Voice server didn't answer: using Kokoro for a minute."; return } $("vres").textContent = pr === -2 ? "This device is too slow for natural voices in real time: switched to phone voices for this meeting." : pr < 0 ? "Natural voices couldn't load on this device: using phone voices." : pr >= 100 ? "Natural voices ready." : `Downloading natural voices… ${pr}%`; if (conv && pr >= 0 && pr < 100) setStatus(`Voices ${pr}%`, 1) },
   connected: () => connectedUI("free"), disconnected: () => disconnectedUI("free-" + t0)
 };
 async function startFree() {
@@ -419,6 +424,15 @@ function renderVoices() { const v = LS.get("voices", "natural"); $("voiceBtns").
 $("voiceBtns").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; LS.set("voices", b.dataset.v); renderVoices() };
 renderVoices();
 $("vload").onclick = async () => { LS.set("voices", "natural"); renderVoices(); const mod = await freeReady; if (!fe) fe = mod.createFreeEngine(freeUI); $("vres").textContent = "Starting download…"; fe.loadVoices() };
+$("nbUrl").textContent = "https://raw.githubusercontent.com/paywand395/QuizForge/pdiv-studio/pmotion/PMotion-Voice-Server.ipynb";
+$("vserver").value = LS.get("vserver", "");
+$("vstest").onclick = async () => {
+  const u = $("vserver").value.trim(); if (!/^https:\/\/.+\/k\/.+/.test(u)) { $("vsres").textContent = "Paste the whole voice link from Kaggle (it ends with /k/…)."; return }
+  $("vsres").textContent = "Testing…";
+  try { const mod = await freeReady; if (!fe) fe = mod.createFreeEngine(freeUI); const g = await fe.testServer(u); LS.set("vserver", u); $("vsres").textContent = "Connected: Chatterbox voices on " + g + "." }
+  catch (e) { $("vsres").textContent = String(e.message || e) }
+};
+$("vsforget").onclick = () => { LS.set("vserver", ""); $("vserver").value = ""; $("vsres").textContent = "Cleared." };
 $("engBtns").onclick = e => { const b = e.target.closest("[data-e]"); if (!b) return; LS.set("engine", b.dataset.e); renderEngine() };
 renderEngine();
 $("ghtok").value = LS.get("ghtok", "");
