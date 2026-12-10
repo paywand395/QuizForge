@@ -296,7 +296,7 @@ function unlockAudio() {
 try { localStorage.removeItem("pm:gkey") } catch (_) {}
 let fe = null, inLevel = 0, fid = 0; const blobs = {};
 const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob) });
-const freeReady = import("./free.js?v=8").then(m => { if (m && !fe) fe = m.createFreeEngine(freeUI); return m }).catch(e => { console.warn(e); return null });
+const freeReady = import("./free.js?v=9").then(m => { if (m && !fe) fe = m.createFreeEngine(freeUI); return m }).catch(e => { console.warn(e); return null });
 function freeConv() {
   return {
     free: true, sendContextualUpdate: t => fe.ctx(t), sendUserMessage: t => fe.user(t),

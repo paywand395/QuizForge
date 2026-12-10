@@ -55,6 +55,9 @@ export function createFreeEngine(ui) {
   }
   if ("speechSynthesis" in window) { pickVoices(); speechSynthesis.onvoiceschanged = pickVoices }
 
+  // with the Chatterbox voice server on, the team may laugh and sigh like real people
+  const TAGS = /\s*\[(chuckle|laugh|sigh|gasp|cough|clear throat|sniff|groan|shush)\]\s*/gi;
+  const sys = () => SYSTEM + (ui.get("vserver", "") ? `\n\nVOICE: your voices are expressive. Sound like real colleagues: contractions, "yeah", "honestly", "okay so", short reactions to each other. Now and then (at most once per reply) you may add one of these sound tags inside a line: [chuckle] [laugh] [sigh] [gasp]. Never in the brief.` : "");
   /* ---- brains: free keys stacked; when one hits its limit the next takes over ---- */
   const GROQ = "https://api.groq.com/openai/v1", OR = "https://openrouter.ai/api/v1";
   const GROQ_PREF = [/gpt-oss-120b/, /llama-3\.3-70b/, /kimi/, /qwen/, /llama-4/, /gpt-oss-20b/, /./];
@@ -91,7 +94,7 @@ export function createFreeEngine(ui) {
   }
   const isAudio = p => p.inlineData && /^audio\//.test(p.inlineData.mimeType);
   function toOpenAI(vision) {
-    const msgs = [{ role: "system", content: SYSTEM }];
+    const msgs = [{ role: "system", content: sys() }];
     for (const h of hist) {
       const texts = [], imgs = [];
       for (const p of h.parts) {
@@ -134,7 +137,7 @@ export function createFreeEngine(ui) {
       try {
         if (prov === "gemini") {
           const r = await fetch(`${API}/models/${m}:generateContent?key=${encodeURIComponent(k.g)}`, { method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents: hist, generationConfig: { temperature: .8, maxOutputTokens: 1400 } }) });
+            body: JSON.stringify({ systemInstruction: { parts: [{ text: sys() }] }, contents: hist, generationConfig: { temperature: .8, maxOutputTokens: 1400 } }) });
           if (r.ok) { const j = await r.json(); txt = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim() } else res = { r, body: await r.text().catch(() => "") };
         } else if (prov === "groq") { const o = await callOpenAI(GROQ, k.q, m, /scout|maverick|vision/i.test(m), /gpt-oss/.test(m) ? { reasoning_effort: "low" } : {}); txt = o.txt || ""; if (!o.r.ok) res = o }
         else { const o = await callOpenAI(OR, k.o, m, true, {}); txt = o.txt || ""; if (!o.r.ok) res = o }
@@ -218,7 +221,7 @@ async function job({ id, type, text, voice, device, dtype }) {
     } catch (e) { console.warn("voice server", e); vsDownUntil = Date.now() + 60e3; ui.voiceProgress && ui.voiceProgress(-3); return null }
     finally { clearTimeout(t) }
   }
-  const lineSynth = async (who, text) => (await serverSynth(who, text)) || (await kokSynth(who, text));
+  const lineSynth = async (who, text) => (await serverSynth(who, text)) || (await kokSynth(who, text.replace(TAGS, " ").trim()));
   async function testServer(url) {
     url = url.replace(/\/+$/, ""); const r = await fetch(url + "/health"); if (!r.ok) throw new Error(r.status === 403 ? "Wrong link: copy the whole line from Kaggle." : "Voice server answered " + r.status);
     const j = await r.json(); vsDownUntil = 0; return j.gpu || "ready";
@@ -259,7 +262,7 @@ async function job({ id, type, text, voice, device, dtype }) {
       nextP = i + 1 < parts.length ? lineSynth(...parts[i + 1]) : null;   // make the next line while this one plays
       if (!on || cut) break;
       ui.talking(who);
-      if (cur) await play(cur); else await phoneOne(who, text);
+      if (cur) await play(cur); else await phoneOne(who, text.replace(TAGS, " ").trim());
     }
     speaking = false; ui.talking(null);
   }
@@ -272,7 +275,7 @@ async function job({ id, type, text, voice, device, dtype }) {
     boards.forEach(b => ui.teamDraw({ by: b.by, items: b.items }));
     t = t.replace(/\*\*/g, "").trim(); if (/^\(silence\)$/i.test(t)) return [];
     const segs = ui.segments(t);
-    ui.teamSaid(segs, t);
+    ui.teamSaid(segs.map(([w, x]) => [w, x.replace(TAGS, " ").trim()]), t);
     return segs;
   }
   async function turn(parts, label) {
