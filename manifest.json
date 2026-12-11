@@ -1,7 +1,31 @@
 {
  "version": 12,
- "updated": "2026-12-09",
+ "updated": "2026-12-11",
  "items": [
+  {
+   "id": "kj-weltrade-luisdiaz",
+   "kind": "kj",
+   "type": "video",
+   "title": "KJ × Weltrade · Luis Díaz · هاوبەشی فەرمی",
+   "subtitle": "Cinematic 3D rebuild: light-painted logo, gold awards, 3D laptop and phone, Luis Díaz hero with campaign footage, end CTA (vertical)",
+   "date": "2026-12-11",
+   "duration": "0:48",
+   "ratio": "9:16",
+   "res": "1080×1920 · 30 fps (master 60 fps)",
+   "src": "media/kj-weltrade-luisdiaz.mp4",
+   "poster": "posters/kj-weltrade-luisdiaz.jpg",
+   "filename": "kj-weltrade-luisdiaz.mp4",
+   "tags": [
+    "kj",
+    "weltrade",
+    "3d",
+    "motion",
+    "kurdish",
+    "luis-diaz"
+   ],
+   "lang": "ku",
+   "topic": "promo"
+  },
   {
    "id": "kj-every-step-counts",
    "kind": "kj",
